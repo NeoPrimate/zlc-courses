@@ -1368,10 +1368,56 @@ Avg(Don't) = (0.5 (0) + 0.5 (0)) / 2 =
   // edge(<2>, <4>, "-|>", []),
 )
 
+EVPI: Expected Value of Perfect Information
 
 
+= Queuing Theory
 
-#pagebreak()
+- Arrival rate ($lambda$): mean number of arrivals per time period
+- Interarrival time ($exp$): time between consecutive arrivals
+
+$
+  lambda = 10 "ppl" \/ "h"
+$
+
+$
+  "avg interarrival time" = 1 / lambda = 0.6 "h" = 6 "min"
+$
+
+- Memoryless
+- Orderliness
+- Stationarity
+- Independence
+
+
+Exp
+
+- Mean ($mu$): $1 / lambda$ (or $beta$)
+- Variance ($sigma^2$): $1 / lambda^2$ (or $beta^2$)
+- Standard Deviation ($sigma$): $1 / lambda$ (or $beta$)
+
+Coefficient of Variation:
+
+$
+  "CV" = sigma / mu = (1 \/ lambda) / (1 \/ lambda) = 1
+$
+
+#example[
+  *M/M/8*
+
+  Avg inter-arrival time (poisson)
+  - $1 / lambda = 7$ min
+  
+  Avg service time (exp)
+  - $1 / mu = 30$ min
+  
+  Servers
+  - 8 docks
+
+  One queue
+
+]
+
 
 #pagebreak()
 

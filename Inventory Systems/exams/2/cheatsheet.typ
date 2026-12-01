@@ -422,6 +422,28 @@ $overline(I) = "SS" + "cycle stock"$
   [Evaluate policy], [in-stock % = periods with level ≥ demand \ cost $= h dot$ leftover + SO cost per SO period],
 )
 
+== (R, Q) exact: iterate from EOQ (shortage cost $b$ known)
+#table(columns: (auto, auto, 1fr),
+  table.header(..hdr[Step][Case][Do]),
+  st(0)[Inputs], wide(2)[$D$, $H$, $K$ per year; $b$ per unit short \ $mu_L$, $sigma_L$ over $L$ (table above)],
+  st(1)[Start], wide(2)[$k = 0$: $Q_0 = "EOQ" = sqrt(2 K D\/H)$],
+  table.cell(rowspan: 2, st(2)[$alpha_k$]),
+    [backorders], [$F(R) = 1 - H Q_k\/(b D) = (b D - H Q_k)\/(b D)$],
+    [lost sales], [$F(R) = b D\/(b D + H Q_k)$],
+  st(3)[$R_k$], wide(2)[$z_k = Phi^(-1)(alpha_k)$ \ $R_k = mu_L + z_k sigma_L$],
+  st(4)[$n(R_k)$], wide(2)[$sigma_L L(z_k)$ (uniform: formula above)],
+  st(5)[$Q_(k+1)$], wide(2)[$sqrt(2 D(K + b n(R_k))\/H)$],
+  st(6)[Stop?], wide(2)[$Q_(k+1) approx Q_k$ and $R$ stable → stop \ else $k + 1$, back to step 2 (usually 2–3 rounds)],
+  st(7)[Answer], wide(2)[last $(R, Q)$ → SS, KPIs, cost/yr (table above)],
+)
+#table(columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr), align: center + horizon,
+  table.header(..hdr[$k$][$Q_k$][$alpha_k$][$z_k$][$R_k$][$n(R_k)$]),
+  [0], [EOQ], [], [], [], [],
+  [1], [$Q_1$], [], [], [], [],
+  [2], [$Q_2$], [], [], [], [],
+)
+#text(size: 0.85em)[$Q_k >=$ EOQ always · ↑$Q$ → ↓$alpha$ → ↓$R$ · $H Q > b D$ ⇒ $alpha < 0$: $b$ too small to justify SS]
+
 #set page(paper: "a4", margin: (x: 0.45cm, y: 0.45cm), columns: 1)
 
 #let na = text(fill: luma(150))[—]

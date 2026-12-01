@@ -174,6 +174,21 @@ $
 
 = VRPTW
 
+= VRP
+
+$
+  min quad
+  &sum_(i in V) sum_(j in V) c_(i j) sum_(k=1)^K x_(i j k) \
+  "s.t." quad
+  &sum_(k=1)^K y_(i k) quad forall i in V \ {0} \
+  & \
+  & \
+  & \
+$
+
+= SDVRP
+
+= FPVRP
 
 
-  
+

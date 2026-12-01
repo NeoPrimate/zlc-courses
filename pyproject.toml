@@ -6,11 +6,15 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "cplex>=22.2.0.1",
+    "fastexcel>=0.21.0",
     "gurobipy>=13.0.3",
     "ipykernel>=7.4.0",
     "numpy>=2.5.4",
     "polars>=2.0.0",
+    "pydantic>=2.14.4",
     "pyomo>=6.10.1",
     "scipy>=1.18.1",
+    "simpy>=4.1.2",
+    "statsmodels>=0.15.0",
     "tomli-w>=1.2.0",
 ]
