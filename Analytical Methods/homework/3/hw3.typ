@@ -59,8 +59,8 @@
 }
 
 #align(right)[
-  Carolina \
-  Ana \
+  Carolina Subiros \
+  Ana Sanchis Garcia \
   Vladimir Borel \
 ]
 
@@ -68,7 +68,7 @@
   #text(16pt, weight: "bold")[Assignment 3] \
 ]
 
-= Problem 1 — CN Tires
+= Problem 1
 
 *Setup*
 - Next-year demand: CE ∈ {120k, 80k}, Nordic ∈ {60k, 40k}; independent → 4 scenarios, $p = 0.25$ each.
@@ -123,7 +123,7 @@
 
 #pagebreak()
 
-= Problem 2 — Gorman make-or-buy (k\$)
+= Problem 2
 
 *a) EMV*
 - $"EMV"(d_1) = 0.35(10) + 0.35(45) + 0.30(70) = bold(40.25)$
@@ -132,7 +132,7 @@
 
 *b) EVPI*
 - EV w/ perfect info $= 0.35(10) + 0.35(45) + 0.30(100) = 49.25$
-- $"EVPI" = 49.25 - 40.25 = bold(9) = \$9{,}000$
+- $"EVPI" = 49.25 - 40.25 = bold(9) = \$9,000$
 
 *c) Regret matrix*
 
@@ -161,7 +161,7 @@
 - EV given $I_1$ (before \$1k cost): $d_1 = 54.23$, $d_2 = bold(64.51)$ → *Manufacture*
 - EV given $I_2$: $d_1 = bold(32.56)$, $d_2 = 21.86$ → *Purchase*
 - EV with sample info $= 0.355(64.51) + 0.645(32.56) = 43.90$
-- $"EVSI" = 43.90 - 40.25 = bold(3.65) = \$3{,}650$ > \$1,000 cost → *do the study*
+- $"EVSI" = 43.90 - 40.25 = bold(3.65) = \$3,650$ > \$1,000 cost → *do the study*
 - Net EV with study $= 42.90$ > 40.25
 - Efficiency $= 3.65 / 9 = 40.6%$
 
@@ -200,7 +200,7 @@
 
 #pagebreak()
 
-= Problem 3 — Project simulation
+= Problem 3
 
 *Model*
 - $A tilde U(2, 14)$, $B tilde U(4, 12)$, $C tilde U(2, 13)$, $D tilde U(12, 18)$, $E tilde U(3, 7)$, $F tilde U(3, 7)$
@@ -211,15 +211,15 @@
   set text(size: 9pt)
   let t(n, d) = [*#n* \ #text(size: 7.5pt)[#d]]
   diagram(
-    node-stroke: 0.7pt, node-inset: 7pt, node-fill: rgb("#fde3c4"), spacing: (1.6cm, 0.9cm),
-    node((0, 1), [*Start*], shape: circle),
-    node((1, 1), t("A", "Req. analysis"), shape: fl.shapes.ellipse),
-    node((2, 0), t("B", "Programming"), shape: fl.shapes.ellipse),
-    node((2, 1), t("C", "Hardware"), shape: fl.shapes.ellipse),
-    node((2, 2), t("D", "Training"), shape: fl.shapes.ellipse),
-    node((3, 0.5), t("E", "Implement."), shape: fl.shapes.ellipse),
-    node((4, 0.5), t("F", "Testing"), shape: fl.shapes.ellipse),
-    node((5, 1.5), [*End*], shape: circle),
+    node-stroke: 0.7pt, node-inset: 7pt, node-fill: rgb(blue.transparentize(90%)), spacing: (1.6cm, 0.9cm),
+    node((0, 1), [*Start*], shape: rect, corner-radius: 5pt),
+    node((1, 1), t("A", "Req. analysis"), shape: rect, corner-radius: 5pt),
+    node((2, 0), t("B", "Programming"), shape: rect, corner-radius: 5pt),
+    node((2, 1), t("C", "Hardware"), shape: rect, corner-radius: 5pt),
+    node((2, 2), t("D", "Training"), shape: rect, corner-radius: 5pt),
+    node((3, 0.5), t("E", "Implement."), shape: rect, corner-radius: 5pt),
+    node((4, 0.5), t("F", "Testing"), shape: rect, corner-radius: 5pt),
+    node((5, 1.5), [*End*], shape: rect, corner-radius: 5pt),
     edge((0, 1), (1, 1), "-|>"),
     edge((1, 1), (2, 0), "-|>"), edge((1, 1), (2, 1), "-|>"), edge((1, 1), (2, 2), "-|>"),
     edge((2, 0), (3, 0.5), "-|>"), edge((2, 1), (3, 0.5), "-|>"),

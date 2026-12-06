@@ -26,3 +26,4 @@ wheels/
 .env
 .env.*
 !.env.example
+.model_cache/

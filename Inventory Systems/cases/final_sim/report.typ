@@ -20,17 +20,6 @@
 
 #align(center)[#text(size: 18pt, weight: "semibold")[Report]]
 
-- Calopeia (headquarters, factory, warehouse)
-- Sorange
-- Entworp
-- Tyran
-- Fardo (island)
-
-Choices:
-- Open / close warehouses in 
-
-
-
 1. _How did you forecast demand? For what decisions in the game did you find it most useful to have a demand forecast available? A posteriori, were you happy with your demand forecasting technique and would you use the same one if the game was to start over again?_
 
 2. _What models did you use to decide whether to open new factories and new warehouses? What considerations did you take into account? A posteriori, were you happy with those models and the resulting decisions? If you were not happy, be specific in describing the aspects that you did not estimate well, and what changes you would implement if you play the game again._
