@@ -17,7 +17,7 @@ import typst
 from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parent
-NOTEBOOKS = ["demand", "network", "plan_sim", "roll_sim", "location_model", "reconstruction", "report"]  # in this order: each writes its part of assets/
+NOTEBOOKS = ["demand", "operations", "network", "plan_sim", "roll_sim", "location_model", "reconstruction", "report"]  # in this order: each writes its part of assets/
 DOCS = ["summary", "reconstruction", "lessons_report", "milp_model", "actions_compare", "SCG_autopsy"]
 
 

@@ -140,9 +140,10 @@
 #floating[
   #fig("recon_stock_lost", [Warehouse stock and cumulative lost drums: actual vs the model.]) <fig_stock_lost>
   #how[
-    - Top: drums in our three warehouses (red) vs the model (blue).
-    - Actual stock peaked at #R.stock_act_peak on day #R.stock_act_peak_day\; the model's at #R.stock_mod_peak on day #R.stock_mod_peak_day.
-    - Bottom: lost drums added up from day 731 to #R.last_lost: actual #R.lost_act_to, model #R.lost_mod_to.
+    - Same actual demand, three lines. Red: our operations (game export). Blue: hindsight model, our builds, production and shipments chosen with demand known in advance.
+    - Green: the day-730 plan (MILP on the day-730 forecast, settings tuned in the simulator, Q: #R.plan_q_best), played in the game simulator on actual demand, mean of 20 order splits. It has its own builds.
+    - Top: warehouse stock. Peaks: actual #R.stock_act_peak (day #R.stock_act_peak_day), hindsight #R.stock_mod_peak (day #R.stock_mod_peak_day), day-730 plan #R.stock_plan_peak (day #R.stock_plan_peak_day).
+    - Bottom: lost drums added up from day 731 to #R.last_lost: actual #R.lost_act_to, hindsight #R.lost_mod_to, day-730 plan #R.lost_plan_to.
   ]
 ]
 

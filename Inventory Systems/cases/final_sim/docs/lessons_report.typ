@@ -207,19 +207,20 @@
 
 == Re-planning every 30 days from a re-optimised past beats every plan made once <sec_roll>
 
-- Re-planning every 30 days: #RS.r30_cash, #RS.r30_vs_ours against our settings (#RS.ours_cash).
+- Re-planning every 30 days: #RS.r30_cash, #RS.r30_vs_ours against our final cash in the game (#RS.ours_cash).
 - The same MILP planned once on day 730: #RS.oncez_cash (#RS.oncez_vs_ours)\; re-planning added #RS.roll_gain over it.
 - The planner's preset: #RS.preset_cash (#RS.preset_vs_ours).
 - Hindsight ceiling (all demand known on day 730): #RS.hs_cash (#RS.hs_vs_ours).
+- Caveat: "ours" is the game's result\; every other row is the game simulator. Replaying our own settings, the simulator gives #RS.replay_cash (#RS.sim_bias above the game), so part of each gap is the simulator, not the plan.
 
-#fig("roll_ladder", [End cash on day 1460, actual demand, game simulator (mean of 20 order splits). Red: ours. Grey: plans made once on day 730. Blue: re-planning from a re-optimised past. Light blue: re-planning from the simulated state (section 2.4). Green: hindsight ceiling.]) <fig_roll_ladder>
+#fig("roll_ladder", [End cash on day 1460. Red: our final cash in the game. Others: actual demand, game simulator (mean of 20 order splits). Grey: plans made once on day 730. Blue: re-planning from a re-optimised past. Light blue: re-planning from the simulated state (section 2.4). Green: hindsight ceiling.]) <fig_roll_ladder>
 #why[
-  every plan made once on day 730 (preset, MILP with z 0 or z #RS.z) ends below our settings\; the three re-planning rows from a re-optimised past end above them\; the hindsight plan ends highest.
+  the preset ends below our game result (#RS.preset_vs_ours)\; the MILP made once ends above it (#RS.oncez_vs_ours), the three re-planning rows from a re-optimised past higher still\; the hindsight plan ends highest.
 ][
-  the gain comes from re-planning with the data as it came in, not from a better day-730 plan: the MILP made once did not beat what we did.
+  re-planning with the data as it came in adds #RS.roll_gain over the same MILP made once\; the MILP-once gap to us (#RS.oncez_vs_ours) is smaller than the simulator's own bias (#RS.sim_bias).
 ]
 
-#tbl("roll_ladder", [The variants side by side: capacity at the end (drums/day), warehouses built, build spend, lost drums, drums left on day 1460, end cash on actual demand.]) <tbl_roll_ladder>
+#tbl("roll_ladder", [The variants side by side: capacity at the end (drums/day), warehouses built, build spend, lost drums, drums left on day 1460, end cash on actual demand. Our row: the game (final cash, lost drums from the exports)\; other rows: game simulator.]) <tbl_roll_ladder>
 #why[
   lost drums: ours #RS.ours_lost, MILP once #RS.oncez_lost, re-plan every 30 days #RS.r30_lost, hindsight #RS.hs_lost\; build spend #RS.ours_spend (ours) against #RS.r30_spend (re-plan).
 ][
@@ -336,7 +337,7 @@
 
 == What is still missing: the gap to the hindsight ceiling <sec_gap>
 
-- Re-planning every 30 days ends #RS.gap_to_hs below the hindsight plan\; our settings end #RS.ours_to_hs below.
+- Re-planning every 30 days ends #RS.gap_to_hs below the hindsight plan\; our final cash in the game ends #RS.ours_to_hs below.
 - Re-planning every 90 days ended #RS.r90_cash, 30 days #RS.r30_cash: in the simulator, more frequent re-planning did not add more (#RS.freq_gain for 30 days).
 - Re-solving from the simulated state, and re-tuning z and Q, did not close the gap: both ended lower (section 2.4).
 

@@ -30,6 +30,7 @@ uv run build.py
 | `docs/SCG_autopsy.pdf` | The autopsy written after the game |
 | `docs/*.typ` | Typst sources of the PDFs (`report.typ` is an unfinished draft) |
 | `analysis/demand.ipynb` | Demand models and forecasts |
+| `analysis/operations.ipynb` | Our actual operations from the game exports: factory batches (WIP), warehouse shipments per destination region, setting changes (transaction history) |
 | `analysis/network.ipynb` | Costs, lanes, margins, game rules |
 | `analysis/location_model.ipynb` | Solves the MILP and compares plans; re-planning |
 | `analysis/reconstruction.ipynb` | The two ladders, from the transaction history, the game exports and the MILP |

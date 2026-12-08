@@ -23,6 +23,7 @@
 #let D = json("../assets/data/demand.json")
 #let N = json("../assets/data/network.json")
 #let L = json("../assets/data/location.json")
+#let O = json("../assets/data/operations.json")
 
 // A generated table, a generated plot, and the "How to read" box under each plot
 #let tbl(name, caption) = figure(
@@ -146,15 +147,19 @@
 #tbl("forecast_formulas", [Demand models and fitted formulas. D(t) = demand on day t; ε = noise with standard deviation σ#sub[ε].]) <tbl_forecast_formulas>
 
 #floating[
-  #fig("forecast_730", [Day-730 forecast vs actual demand, per region.], width: 88%) <fig_forecast_730>
+  #fig("forecast_730", [Day-730 forecast vs actual demand, with lost demand under each region.], width: 78%) <fig_forecast_730>
   #how[
-    - Grey: actual daily demand; blue: forecast fitted on the shaded days (≤ #D.sim_start); light blue: 90% band.
+    - One legend at the top for all regions. Grey: actual daily demand; blue: forecast fitted on the shaded days (≤ #D.sim_start); light blue: 90% band.
     - Red dashed line: day #D.sim_start\; dotted line: day #D.wind_down, where the wind-down starts.
     - Entworpe is cumulative: the forecast rises #D.ent_ed_730 drums/day; demand after day #D.sim_start came in at #D.ent_ed_hs.
     - Largest misses over days 731–#D.wind_down: #D.largest_misses.
     - The 90% band holds #D.cov730_range of the actual days (Entworpe excluded).
+    - Red panel under each region: demand lost per day (game export), on the same day axis.
+    - Purple dash-dot line: day #D.cal_stockout, Calopeia's first lost sale after the day-827–840 losses; first lost day from then: #D.stockout_first (Fardo not marked).
+    - Lost on days 731–#D.end_day: Calopeia #D.cal_lost_post drums (#D.cal_lost_share of demand), Sorange #D.sor_lost_post (#D.sor_lost_share), Tyran #D.tyr_lost_post (#D.tyr_lost_share), Entworpe #D.ent_lost_post (#D.ent_lost_share), Fardo #D.far_lost_post (#D.far_lost_share).
   ]
 ]
+
 
 - Over days 731–#D.wind_down, the day-730 forecast was #D.total_delta_pct off in total (#D.total_delta_units drums, #D.total_delta_per_day per day; @tbl_demand_delta).
 - Sorange's slope: #D.sor_slope_730 drums/day per day at day 730 vs #D.sor_slope_hs in hindsight (total #D.sor_delta_pct).
@@ -315,6 +320,18 @@
 - No capacity was bought after day 770: every test lost money.
 - Days 1420–1430: endgame stops: Fardo Q 0 (day 1420.25), Calopeia Q 0 (1425.19), Sorange Q 0 (1430.09).
 - Day 1422.5: the Fardo warehouse may serve the mainland, so its surplus can still sell.
+
+#floating[
+  #fig("operations", [Our operations, days #O.sim_start\–1460, from the game exports: factory batches, then drums shipped from each warehouse by destination region.]) <fig_operations>
+  #how[
+    - Per region, top strip: one segment per factory batch (rate per day written on it)\; triangles and crosses: our setting changes (transaction history). Below: drums shipped per day from that region's warehouse, #O.bin_days\-day means, stacked by destination.
+    - Once started, no factory paused (longest gap between batches: Calopeia #O.cal_gap_max, Sorange #O.sor_gap_max, Fardo #O.far_gap_max days). First batch: Calopeia day #O.cal_first, Sorange #O.sor_first, Fardo #O.far_first. Last batches ended on days #O.cal_last, #O.sor_last and #O.far_last, after the quantity-0 stops on days #O.cal_stop, #O.sor_stop and #O.far_stop.
+    - The Calopeia warehouse shipped to all four mainland regions until the end (last shipments: days #O.cal_to_sor_last, #O.cal_to_tyr_last, #O.cal_to_ent_last): #O.cal_to_sor_drums drums to Sorange, #O.cal_to_tyr_drums to Tyran, #O.cal_to_ent_drums to Entworpe (on #O.cal_to_ent_days days).
+    - The Sorange warehouse shipped to Tyran and Entworpe only until day #O.sor_to_tyr_last\; Fardo shipped to the mainland only from day #O.far_to_sor_first (#O.far_to_sor_drums drums to Sorange).
+  ]
+]
+
+#tbl("operations_flows", [Drums shipped on days 731–1460, from each warehouse (rows) to each region (columns), with total shipped and demand per region (game exports).]) <tbl_operations_flows>
 - Full timeline with reasons and outcomes: @tbl_timeline.
 
 #figure(
