@@ -1,0 +1,13 @@
+{
+ "n_diff": 5,
+ "n_mistakes": 4,
+ "n_model": 71,
+ "n_model_only": 44,
+ "n_model_tbd": 3,
+ "n_ours": 40,
+ "n_ours_matched": 22,
+ "n_ours_only": 13,
+ "n_rows": 84,
+ "n_same": 22,
+ "n_tbd_matched": 0
+}

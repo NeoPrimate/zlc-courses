@@ -1,0 +1,23 @@
+[project]
+name = "scg-final-sim"
+version = "1.0.0"
+description = "Supply Chain Game (final sim): demand forecasts, network costs, location MILP, summary documents"
+readme = "README.md"
+requires-python = "==3.12.*"
+# Pinned: analysis/model_cache/ holds pickled results that need these versions to load
+dependencies = [
+    "fastexcel==0.21.0",
+    "gurobipy==13.0.3",
+    "ipykernel>=7.4.0",
+    "matplotlib==3.11.2",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "numpy==2.5.4",
+    "polars==2.0.0",
+    "scipy==1.18.1",
+    "seaborn==0.13.2",
+    "typst==0.15.2",
+]
+
+[tool.uv]
+package = false

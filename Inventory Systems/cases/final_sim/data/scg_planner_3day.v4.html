@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCG Network Planner v4</title>
+<style>
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#000;background:#fff}
+  #wrap{max-width:1080px;margin:0 auto;padding:8px 16px 60px}
+  .head{text-align:center;margin:6px 0 6px}
+  .logo{display:inline-block;width:124px;height:62px;border:3px double #222;background:linear-gradient(135deg,#2f3fd0,#7a39b4);color:#fff;font-weight:bold;font-size:13px;line-height:17px;padding-top:11px;box-sizing:border-box;text-shadow:1px 1px 0 #000;box-shadow:4px 4px 0 #9a5aa8}
+  .nav{text-align:center;margin:6px 0 0}
+  .nav button{font:bold 12px Arial,Helvetica,sans-serif;font-variant:small-caps;letter-spacing:.02em;color:#fff;background:#2b30b5;border:2px solid;border-color:#8a8ae8 #101060 #101060 #8a8ae8;padding:4px 9px;margin:3px 2px;cursor:pointer}
+  .nav button.cur{background:#9a5aa8;border-color:#d0a0e0 #4a1a5a #4a1a5a #d0a0e0}
+  .nav.sub button{font-size:11px;padding:3px 7px;background:#4a4fc8}
+  .nav.sub button.cur{background:#9a5aa8}
+  hr.top{border:0;border-top:1px solid #888;margin:8px 0 10px}
+  h1{text-align:center;font-size:20px;margin:6px 0 12px;color:#222}
+  h3{font-size:14px;margin:18px 0 6px}
+  p{margin:6px 0 9px;line-height:1.45}
+  ul{margin:4px 0 10px;padding-left:20px;line-height:1.45}
+  section{display:none}section.on{display:block}
+  table.r{border-collapse:collapse;margin:6px 0 10px;width:100%}
+  table.r td,table.r th{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}
+  table.r th{background:#e6e6f2}
+  table.r td.n{text-align:right;white-space:nowrap}
+  tr.best td{background:#e1f3e1}tr.second td{background:#fff4cf}
+  .badge{display:inline-block;font-size:10px;font-weight:bold;padding:1px 5px;margin-left:5px;border-radius:2px;color:#fff;vertical-align:1px}
+  .badge.b{background:#1b7a1b}.badge.s{background:#c98d00}
+  .note{background:#f4f4fa;border:1px solid #c9c9df;padding:7px 10px;margin:8px 0}
+  .warn{background:#fff4e0;border:1px solid #e0b060;padding:7px 10px;margin:8px 0}
+  .err{background:#fde8e8;border:1px solid #d99;padding:7px 10px;margin:8px 0}
+  .do{background:#e1f3e1;border:1px solid #8c8;padding:8px 10px;margin:8px 0;font-size:14px;line-height:1.5}
+  .mock{border:1px solid #777;margin:10px 0 14px;max-width:780px;box-shadow:2px 2px 0 #ccc}
+  .mockbar{background:#d8d8e6;border-bottom:1px solid #999;font-size:11px;padding:3px 8px;color:#333}
+  .mockbody{padding:10px 14px;background:#fff;overflow-x:auto}
+  .mock table{border-collapse:collapse}.mock td,.mock th{padding:4px 8px;border-bottom:1px solid #eee;text-align:left;font-size:12px}
+  .mock .btn{display:inline-block;border:1px solid #777;background:#eee;padding:1px 7px;font-size:11px}
+  .mock tr.hl td{background:#fff59d}
+  .menubar{background:#111;color:#fff;font:bold 11px Arial;padding:5px 10px;display:inline-block;letter-spacing:.04em;border-radius:3px}
+  .menubar i{color:#e8c000;font-style:normal;margin:0 7px}
+  fieldset{border:1px solid #bbb;margin:8px 0 12px;padding:6px 10px 8px}
+  legend{font-weight:bold;padding:0 4px}
+  .frm{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:5px 18px}
+  .frm label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .frm input,.frm select{width:120px;font:inherit;padding:2px 4px;border:1px solid #999;box-sizing:border-box}
+  input.flag,select.flag{background:#fffbe0}input.bad{border-color:#d00;background:#fde8e8}
+  table.dem{border-collapse:collapse;width:100%}table.dem td,table.dem th{border:1px solid #ccc;padding:3px 5px;font-size:12px;text-align:left}
+  table.dem input,table.dem select{width:78px;font:inherit;padding:1px 3px;border:1px solid #999;box-sizing:border-box}
+  textarea{width:100%;height:90px;font:12px monospace;box-sizing:border-box}
+  details{margin:4px 0}summary{cursor:pointer;color:#0000ee;text-decoration:underline}
+  button.go{font:bold 13px Arial;padding:5px 14px;background:#2b30b5;color:#fff;border:2px solid;border-color:#8a8ae8 #101060 #101060 #8a8ae8;cursor:pointer}
+  #bar{height:10px;background:#eee;border:1px solid #bbb;width:300px;max-width:60%;display:inline-block;vertical-align:middle}#bar i{display:block;height:100%;width:0;background:#2b30b5}
+  canvas{width:100%;max-width:780px;height:260px;display:block;border:1px solid #ddd;margin:6px 0}
+  .legend{font-size:11px;color:#333;margin:0 0 8px}.legend span{display:inline-block;margin-right:14px}.legend b{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+  .small{font-size:11px;color:#555}
+  .kpi{display:inline-block;border:1px solid #bbb;padding:6px 12px;margin:4px 8px 4px 0;min-width:150px}.kpi div{font-size:11px;color:#555}.kpi strong{font-size:17px}
+  @media(max-width:760px){.frm{grid-template-columns:1fr}table.r,table.dem{display:block;overflow-x:auto}#wrap{padding:8px 16px 40px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="head"><div class="logo">SCG Network<br>Planner v4</div></div>
+  <div class="nav" id="nav1">
+    <button data-s="intro">Introduction</button><button data-s="guide">How to use</button><button data-s="setup">Setup</button><button data-s="network">Network</button><button data-s="schedule">Schedule</button><button data-s="live">Live check</button><button data-s="model">How it works</button>
+  </div>
+  <div class="nav sub" id="nav2">
+    <button data-s="s1">1 Map</button><button data-s="s2">2 Headquarters</button><button data-s="s3">3 Build sites</button><button data-s="s4">4 Capacity</button><button data-s="s5">5 Factory settings</button><button data-s="s6">6 Warehouses</button><button data-s="s7">7 During</button><button data-s="s8">8 Endgame</button><button data-s="s9">9 Result</button>
+  </div>
+  <hr class="top">
+  <div id="status" class="small" style="text-align:center;margin-bottom:8px"></div>
+
+  <section id="intro">
+    <h1>Welcome!</h1>
+    <p>This planner is for the <b>3-day</b> game, where you can build factories and warehouses across five regions (Calopeia, Sorange, Tyran, Entworpe, Fardo). It walks through the game screen by screen. Each decision is ranked by <b>expected cash on day 1460</b>, with the best option marked <span class="badge b">BEST</span> and the runner-up <span class="badge s">2nd</span>.</p>
+    <p>The rankings come from a simulator built from the game's rules:</p>
+    <ul>
+      <li>five markets, each with its own demand pattern and order sizes, including Entworpe's 250-drum orders;</li>
+      <li>building costs and times: warehouses take 60 days, factories and new capacity take 90;</li>
+      <li>shipping and fulfilment costs that depend on the route (same region, another continent region, or to/from Fardo);</li>
+      <li>partial fills from several warehouses;</li>
+      <li>one batch at a time per factory, holding cost and interest;</li>
+      <li>demand falling to zero between days 1430 and 1460.</li>
+    </ul>
+    <p>Change any number on Setup and press <b>Recalculate</b>; every ranking updates.</p>
+    <div class="warn"><b>Before the game:</b> on <a data-go="setup">Setup</a>, enter your starting cash, capacity and stock. Then paste or type each region's demand from the headquarters demand plot. Until you do, the demand figures are <b>placeholders</b>, so the rankings are examples only.</div>
+    <div class="note">The game screens drawn here follow the Instructions page: click a region to build, click the factory or warehouse icons to change settings. They're approximate, so labels may differ slightly.</div>
+    <h3>Order of use</h3>
+    <ul>
+      <li><b>Day 730:</b> start the builds and capacity on screen 3–4, and set each factory→warehouse route on screen 5.</li>
+      <li><b>Over the 3 days:</b> follow the <a data-go="schedule">Schedule</a>. One game day is about <span id="minPerDay">6</span> real minutes, so check in a few times a day. Recalculate whenever new demand data is available.</li>
+      <li><b>From about day 1400:</b> use <a data-go="live">Live check</a> for each route. Demand falls to zero by day 1460.</li>
+    </ul>
+  </section>
+
+  <section id="guide">
+    <h1>How to use: step by step (3-day game)</h1>
+    <h3>Terms used below</h3>
+    <ul>
+      <li><b>Order point:</b> the stock level that starts a new batch. When stock in the warehouse plus stock on the way is at or below this number, the factory starts a batch.</li>
+      <li><b>Batch size:</b> how many drums the factory makes in one batch. The game calls this "quantity".</li>
+      <li><b>Route:</b> one factory supplying one warehouse.</li>
+      <li><b>Recalculate:</b> the button on the Setup page that runs the planner.</li>
+    </ul>
+    <h3>Your game's data is already loaded</h3>
+    <p>The planner contains team leanmachine's 3-day game data, read from the downloads and screenshots in <code>3_day_sim</code>. You do not need to paste anything.</p>
+    <table class="r">
+      <tr><th>Setup field</th><th>Value</th><th>Where it comes from in the game</th></tr>
+      <tr><td>Demand history, all 5 regions</td><td>Calopeia days 1–730; new markets days 640–730</td><td>Headquarters → plot demand</td></tr>
+      <tr><td>Cash at day 730</td><td>$6,796,509.90</td><td>Top of the map page</td></tr>
+      <tr><td>Calopeia factory capacity</td><td>70 drums/day</td><td>Each 1,000-drum batch took 14.28 days (Factory → plot WIP)</td></tr>
+      <tr><td>Drums in the Calopeia warehouse</td><td>2,528</td><td>Warehouse → plot inventory</td></tr>
+      <tr><td>Drums en route / batch in production</td><td>0 / none</td><td>The factory was idle on day 730</td></tr>
+      <tr><td>Current Calopeia route</td><td>order point 2,000, quantity 1,000, mail, priority 0</td><td>Warehouse menu for Calopeia</td></tr>
+    </table>
+    <h3>Before the game starts</h3>
+    <ol>
+      <li>Go to <a data-go="setup">Setup</a>. Check that "Game days per real day" is <b>243</b>.</li>
+      <li>Optional: enter the real date and time the game starts. The Schedule then shows clock times.</li>
+      <li>Check that the yellow fields match the table above. If the game shows a different number, type the game's number.</li>
+      <li>Leave the table <b>Current position</b> empty.</li>
+      <li>Leave <b>Plan to use</b> on <b>Highest simulated cash</b>. The planner then compares its own search with the <b>Sorange + Fardo local factories</b> plan and follows whichever earns more (today: Sorange + Fardo, about $0.3M more). Choose another option only to force one plan.</li>
+      <li>Press <b>Recalculate rankings</b>. Wait for "Done". This takes about 15 seconds.</li>
+      <li>Open <a data-go="network">Network</a>. The first table shows which plan is active. If it is Sorange + Fardo, follow the green boxes and the Schedule; the ranking tables on screens 3–5 come from the original search and can disagree.</li>
+    </ol>
+    <h3>At the start of the game (day 730)</h3>
+    <ol>
+      <li>Open <a data-go="network">Network</a>. Check the first table. If "Stop production" or "Keep current settings" is marked BEST, follow that instead of the steps below.</li>
+      <li>Open screen <b>3 Build sites</b>. In the game, start each build in the order listed. To build, click the region on the map and fill in the form.</li>
+      <li>Open screen <b>4 Capacity</b>. Add the capacity marked BEST.</li>
+      <li>Open screen <b>5 Factory settings</b>. For each route, enter the bold values in this order: shipping method, quantity, <b>priority level</b> if the factory supplies several routes, and the <b>order point last</b>. Change one setting at a time and press <b>ok</b> after each. The order point goes last because it can start a batch straight away, and that batch uses the shipping and quantity already set.</li>
+      <li>Open screen <b>6 Warehouses</b>. On each warehouse, tick the regions listed under <b>serve region?</b> and press <b>ok</b>. Today only Calopeia is ticked, so all other demand is being lost.</li>
+      <li>When your <b>second warehouse opens</b>, a <b>fulfilment policy</b> setting appears on the Headquarters (Corporate-Wide Data and Settings) screen. Set it to <b>nearest</b> then. With one warehouse the setting isn't shown; the Schedule has a row for it.</li>
+    </ol>
+    <p><b>To stop production on a route, set its quantity to 0.</b> An order point of 0 does not stop it: the game starts a batch whenever stock + en route is at or below the order point, so a route with order point 0 still triggers once its stock reaches 0.</p>    <h3>During the game</h3>
+    <ol>
+      <li>Open <a data-go="schedule">Schedule</a>. It lists <b>every action</b> in game-day order with its real time and where to do it in the game: settings, builds, serve-region ticks, order points, demand checks and the endgame. Tick each row off as you do it; the ticks are saved in this browser. One game day takes about 6 minutes, so set phone reminders.</li>
+      <li>Before going to sleep, look ahead about 80 game days (8 hours) in the Schedule. For each route, set the <b>highest</b> order point scheduled in that window. Too much stock overnight costs little; running out costs a lost sale.</li>
+      <li>Once a day, compare demand in Headquarters with the planner's forecast on screen 2. If demand has changed, go to <b>Restarting mid-game</b> below.</li>
+    </ol>
+    <h3>Restarting mid-game</h3>
+    <p>Do this whenever demand changes or you want to check the plan.</p>
+    <ol>
+      <li>Go to <a data-go="setup">Setup</a>.</li>
+      <li>Set "Day you take control" to today's game day.</li>
+      <li>Update cash, Calopeia capacity and Calopeia stock.</li>
+      <li>Fill in the table <b>Current position</b>. Enter one row per region:
+        <ul>
+          <li>warehouse and factory status: none, open or building (if building, add the ready day)</li>
+          <li>stock in the warehouse</li>
+          <li>factory capacity, plus any capacity on order and the day it arrives</li>
+          <li>drums in transit, written as <code>drums@day</code>, for example <code>200@1105</code>. Separate several shipments with <code>;</code>.</li>
+          <li>the batch the factory is making now: drums left to make, the batch size and the warehouse it is for</li>
+        </ul></li>
+      <li>Press <b>Recalculate rankings</b>.</li>
+      <li>Follow the new plan, starting from step 1 of "At the start of the game".</li>
+    </ol>
+    <h3>Near the end (from about day 1400)</h3>
+    <p>Screen <b>8 Endgame</b> says which of two endgames the plan uses.</p>
+    <p><b>If it shows "Fixed stop days":</b></p>
+    <ol>
+      <li>About 40 game days before the first stop day, the Schedule has a <b>RE-PLAN THE STOP DAYS</b> row. Download fresh demand, fill in Setup → Current position, and press <b>Recalculate rankings</b>. Use the new stop days.</li>
+      <li>Keep shipping unchanged. Apply each dated batch-size change, then set quantity to zero on the route’s stop day.</li>
+      <li>On the stop day, set that route's <b>quantity to 0</b>. Nothing else is needed.</li>
+    </ol>
+    <p><b>If it shows "Stop at …% of remaining demand":</b></p>
+    <ol>
+      <li>From the <b>ENDGAME STARTS</b> row, open <a data-go="live">Live check</a> <b>every game day</b>.</li>
+      <li>Choose a route. Enter the game day, stock in that warehouse, drums on the way to it and cash. Press <b>Check</b>.</li>
+      <li>Enter in the game exactly what Live check tells you.</li>
+      <li>Repeat for every route until each route says quantity 0.</li>
+    </ol>
+    <p>The endgame sizes in the Schedule are only a preview. <b>Never type them without Live check</b>: typed literally on those days they cost about $1.9M.</p>
+    <p><b>Demand in use.</b> On Setup, the demand table's last column shows whether each region uses the <b>pasted</b> data or the <b>typed</b> values. To switch a region to typed values, open its <i>paste</i> box and click <b>Use typed values</b>, then Recalculate.</p>
+    <p>If the endgame falls at night, split it into shifts. If nobody can cover part of it, set the quantity to 0 on every route before handing over: a few missed sales cost far less than a warehouse of worthless drums.</p>
+    <h3>Rules</h3>
+    <ol>
+      <li><b>Recalculate after every change.</b> If you change any input, press <b>Recalculate rankings</b> before you use any other screen. A red banner shows when the plan is out of date. Live check does not work until you recalculate.</li>
+      <li><b>Use the real numbers.</b> Check that the demand data is correct. The planner can only be as good as the numbers you enter.</li>
+      <li><b>"Practically tied" means either option is fine.</b> When BEST and 2nd are tied, choose the one that is easier to manage.</li>
+      <li><b>Check the first batches.</b> The planner has not been compared with the real game. Watch your first two batches. If they arrive on a different day than the planner says, trust the game.</li>
+    </ol>
+  </section>
+
+  <section id="setup"><fieldset><legend>Game exports</legend><button type="button" id="importButton">Import game data and update plan</button> <input type="file" id="gameFiles" multiple accept=".xlsx" hidden><p>Choose the demand workbook and any same-day cash, warehouse inventory or factory WIP exports. Use the original names for companion exports.</p><p id="importSummary" role="status"></p><button type="button" id="confirmPosition" hidden>Confirm reviewed current position and recalculate</button></fieldset>
+    <h1>Setup</h1>
+    <p>Defaults come from the Parameters page. <span style="background:#fffbe0;border:1px solid #ccc;padding:0 4px">Yellow fields</span> can only be read in the game.</p>
+    <div id="form"></div>
+    <fieldset><legend>Demand by region (read from Headquarters → plot past demand)</legend>
+      <p class="small">For each region, either type the level (average drums/day at day 730) or paste the data from the demand plot (one value per line, or "day, value"). Pasted data overrides the typed level. <b>Flat</b> regions use the average since the "fit from" day. <b>Growing</b> regions get a fitted straight line, which keeps rising until the decline starts. Calopeia is seasonal: paste its full day 0–730 history.</p>
+      <table class="dem" id="demTable"></table>
+      <div id="demInfo" class="small" style="margin-top:6px"></div>
+    </fieldset>
+    <fieldset><legend>Current position (only for a restart after day 730)</legend>
+      <p class="small">Leave this blank at the start of the game. When you recalculate later, set "Day you take control" to today's game day and enter what you already have: sites (open or still being built), stock, capacity already on order, shipments in transit and the batch each factory is making. The dated Calopeia shipment list replaces the transit quantity above. Include every outstanding Calopeia shipment if you use the list. All days are game days. Sites you already own cost nothing more, and capacity can't be removed, so the planner keeps them and only decides what to add and how to run them.</p>
+      <div style="overflow-x:auto"><table class="dem" id="posTable"></table></div>
+    </fieldset>
+    <div id="valMsg"></div>
+    <p><label>Plan to use <select id="planChoice"><option value="auto">Highest simulated cash (including Fardo)</option><option value="original">Original planner recommendation</option><option value="fardo">Sorange + Fardo local factories</option><option value="localLean">Local factories with lower Sorange inventory</option></select></label></p>
+    <p><button class="go" id="run">Recalculate rankings</button> <span id="bar"><i></i></span> <span id="prog" class="small"></span></p>
+  </section>
+
+  <section id="network"></section>
+  <section id="s1"></section><section id="s2"></section><section id="s3"></section><section id="s4"></section><section id="s5"></section>
+  <section id="s6"></section><section id="s7"></section><section id="s8"></section><section id="s9"></section>
+  <section id="schedule"></section>
+  <section id="live">
+    <h1>Live check</h1>
+    <p>Choose a factory→warehouse route and enter what the game shows now. You get the settings to type in for that route in the best plan, including when to stop near the end.</p>
+    <div class="frm">
+      <label>Route <select id="lcLane"></select></label>
+      <label>Current game day <input id="lcDay" type="number" value="1400"></label>
+      <label>Drums in that warehouse <input id="lcWh" type="number" value="100"></label>
+      <label>Drums en route to it <input id="lcTr" type="number" value="0"></label>
+      <label>Cash ($) <input id="lcCash" type="number" value="2000000"></label>
+      <label>Factory capacity now (drums/day) <input id="lcCap" type="number" placeholder="from plan"></label>
+    </div>
+    <p><button class="go" id="lcGo">Check</button></p>
+    <div id="lcOut"></div>
+  </section>
+  <section id="model"></section>
+</div>
+
+<script>
+"use strict";
+const RG=['Calopeia','Sorange','Tyran','Entworpe','Fardo'];
+const RCOL=['#c0587a','#7b5cd6','#a8961a','#2f9c86','#8b5a3c'];
+const OPTS=['none','remote','wh','fac'];
+const el=id=>document.getElementById(id);
+const fm$=v=>(v<0?'−$':'$')+Math.round(Math.abs(v)).toLocaleString('en-US');
+const fn=v=>Math.round(v).toLocaleString('en-US');
+const fk=v=>{const a=Math.abs(v);return(v<0?'−':'')+'$'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e4?Math.round(a/1e3)+'k':(a/1e3).toFixed(1)+'k')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cls=(a,b)=>a===b?0:(a===4||b===4)?2:1;
+const CLSLAB=['same region','different regions on the continent','continent ↔ Fardo'];
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function poisson(m,r){if(!(m>0))return 0;if(m>30){const g=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());return Math.max(0,Math.round(m+Math.sqrt(m)*g))}const L=Math.exp(-m);let k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}
+const tick=()=>new Promise(r=>setTimeout(r,0));let lastY=0;
+async function yieldUI(){if(performance.now()-lastY>40){await tick();lastY=performance.now()}}
+
+/* ---------------- inputs ---------------- */
+const FIELDS=[
+ ['price','Price per drum ($)',1450,'Market',0],
+ ['demMult','Demand multiplier, all regions (stress test)',1,'Market',0],
+ ['declineStart','Demand starts falling on day',1430,'Market',0],
+ ['fitFrom','Fit new-market data from day',670,'Market',0],
+ ['batchFixed','Cost per batch, fixed ($)',1500,'Production',0],
+ ['batchVar','Cost per drum produced ($)',1000,'Production',0],
+ ['facBuilding','New factory building ($)',500000,'Production',0],
+ ['capCost','Capacity, per drum/day ($)',50000,'Production',0],
+ ['capBuildDays','Days to build a factory or add capacity',90,'Production',0],
+ ['whCost','New warehouse ($)',100000,'Warehousing',0],
+ ['whBuildDays','Days to build a warehouse',60,'Warehousing',0],
+ ['holdYear','Holding cost per drum per year ($)',100,'Warehousing',0],
+ ['truckCap','Drums per truck',200,'Transport: factory → warehouse',1],
+ ['tc0','Truck, same region ($)',15000,'Transport: factory → warehouse',0],
+ ['tc1','Truck, other continent region ($)',20000,'Transport: factory → warehouse',0],
+ ['tc2','Truck, continent ↔ Fardo ($)',45000,'Transport: factory → warehouse',0],
+ ['mc0','Mail per drum, same region ($)',150,'Transport: factory → warehouse',0],
+ ['mc1','Mail per drum, other continent region ($)',200,'Transport: factory → warehouse',0],
+ ['mc2','Mail per drum, continent ↔ Fardo ($)',400,'Transport: factory → warehouse',0],
+ ['td0','Truck days, same region',7,'Transport: factory → warehouse',0],
+ ['td1','Truck days, other continent region',7,'Transport: factory → warehouse',0],
+ ['td2','Truck days, continent ↔ Fardo',14,'Transport: factory → warehouse',0],
+ ['md0','Mail days, same region',1,'Transport: factory → warehouse',0],
+ ['md1','Mail days, other continent region',1,'Transport: factory → warehouse',0],
+ ['md2','Mail days, continent ↔ Fardo',2,'Transport: factory → warehouse',0],
+ ['fu0','Fulfil per drum, same region ($)',150,'Fulfilment: warehouse → customer',0],
+ ['fu1','Fulfil per drum, other continent region ($)',200,'Fulfilment: warehouse → customer',0],
+ ['fu2','Fulfil per drum, continent ↔ Fardo ($)',400,'Fulfilment: warehouse → customer',0],
+ ['interest','Interest on cash per year (0.10 = 10%)',0.10,'Finance and clock',0],
+ ['startDay','Day you take control',730,'Finance and clock',0],
+ ['endDay','Final day',1460,'Finance and clock',1],
+ ['daysPerRealDay','Game days per real day (243 in this game)',243,'Finance and clock',1],
+ // Day-730 values from team leanmachine's 3-day game (screenshots and downloads, 30 Nov 2026).
+ // Capacity: each 1,000-drum batch took 14.28 days, i.e. 70 drums/day. The factory was idle on day 730.
+ ['cash0','Cash on the restart day ($)',6796509.90,'Read in the game on the restart day',0,1],
+ ['cap0','Calopeia factory capacity (drums/day)',70,'Read in the game on the restart day',0,1],
+ ['wh0','Drums in the Calopeia warehouse',2528,'Read in the game on the restart day',0,1],
+ ['transit0','Drums en route to Calopeia warehouse',0,'Read in the game on the restart day',0,1],
+ ['transitDays0','…arriving in (days)',0,'Read in the game on the restart day',0,1],
+ ['curROP','Current order point, Calopeia route',2000,'Read in the game on the restart day',0,1],
+ ['curQ','Current batch size (game: quantity), Calopeia route',1000,'Read in the game on the restart day',1,1],
+ ['reviewDays','How often you will update order points (game days)',15,'Planner',1],
+ ['reps1','Simulation runs per network: screening',3,'Planner',1],
+ ['reps2','Simulation runs per option: final ranking',20,'Planner',2],
+ ['smoothW','Smoothing of Calopeia history (± days; 14 tested best on the 90-minute game\'s data)',14,'Planner',0],
+];
+const MAXV={price:1e6,interest:1,holdYear:1e6,cash0:1e12,cap0:1e5,wh0:1e7,transit0:1e7,curROP:1e7,curQ:1e5,truckCap:1e5,reps1:20,reps2:200,reviewDays:365,smoothW:60,daysPerRealDay:1e5};
+const DEMDEF=[
+ // Typed fallbacks = the game's own figures (used only if the pasted history below is removed).
+ {type:'seasonal',lev:39,amp:31,peak:189,slope:0,min:3,max:12},
+ {type:'linear',lev:13.4,slope:0.12,min:4,max:12},
+ {type:'flat',lev:19.4,slope:0,min:4,max:12},
+ {type:'flat',lev:12.3,slope:0,min:250,max:250},
+ {type:'flat',lev:15.7,slope:0,min:4,max:12}];
+const DESC=['Air-conditioner retrofit kits: seasonal, orders 7–8','Floor laminates: growing steadily to day 1430, orders ~8','Premium appliances: flat, orders ~8','Insulating quilts: flat, every order exactly 250 drums','Appliances + private airplanes: flat, orders ~8'];
+function buildForm(){
+  const g={};FIELDS.forEach(f=>(g[f[3]]=g[f[3]]||[]).push(f));let h='';
+  for(const k in g){h+=`<fieldset><legend>${k}</legend><div class="frm">`;g[k].forEach(f=>h+=`<label>${f[1]} <input id="${f[0]}" type="number" step="any" value="${f[2]}" class="${f[5]?'flag':''}"></label>`);
+    if(k.startsWith('Read'))h+=`<label>Current shipping, Calopeia route <select id="curMode" class="flag"><option value="truck">Truck</option><option value="mail" selected>Mail</option></select></label>`;
+    if(k.startsWith('Finance'))h+=`<label>Real date/time of game day 730 (optional) <input id="startClock" type="datetime-local" style="width:180px"></label>`;
+    if(k==='Planner')h+=`<label title="Off: continent orders never draw on Fardo stock and Fardo orders never draw on continent stock.">Let warehouses fill orders across the water ($${P.fu2||400}/drum) <input id="crossWater" type="checkbox" style="width:auto"></label>`;
+    h+='</div></fieldset>'}
+  el('form').innerHTML=h;
+  let t='<tr><th>Region</th><th>Market</th><th>Pattern</th><th>Level at day 730 (drums/day)</th><th>Growth (drums/day per day) / seasonal swing ±</th><th>Peak day (seasonal)</th><th>Order size min</th><th>max</th><th>Paste data</th><th>In use now</th></tr>';
+  DEMDEF.forEach((d,r)=>{t+=`<tr><td style="color:${RCOL[r]};font-weight:bold">${RG[r]}</td><td class="small">${DESC[r]}</td>
+   <td>${r===0?'seasonal<input type="hidden" id="dType0" value="seasonal">':`<select id="dType${r}"><option value="flat"${d.type==='flat'?' selected':''}>flat</option><option value="linear"${d.type==='linear'?' selected':''}>growing</option></select>`}</td>
+   <td><input id="dLev${r}" type="number" step="any" value="${d.lev}" class="flag"></td>
+   <td><input id="dSlope${r}" type="number" step="any" value="${r===0?d.amp:d.slope}" class="flag"></td>
+   <td>${r===0?`<input id="dPeak0" type="number" value="${d.peak}" class="flag">`:''}</td>
+   <td><input id="dMin${r}" type="number" value="${d.min}"></td><td><input id="dMax${r}" type="number" value="${d.max}"></td>
+   <td><details><summary>paste</summary><textarea id="dHist${r}" placeholder="day, drums"></textarea><select id="dUnit${r}"><option value="drums">drums/day</option><option value="orders">orders/day</option></select><br><button type="button" class="useTyped" data-r="${r}" style="width:auto;margin-top:4px" title="Clears the pasted data so this region uses the typed level and growth">Use typed values</button></details></td><td id="dUse${r}" class="small">—</td></tr>`});
+  el('demTable').innerHTML=t;
+  el('demTable').querySelectorAll('.useTyped').forEach(bt=>bt.onclick=()=>{const r=bt.dataset.r;el('dHist'+r).value='';el('dUse'+r).innerHTML='<b>typed</b> (press Recalculate)';markStale()});
+  [0,1,2,3,4].forEach(r=>el('dHist'+r).value=HIST3[r]);  // the game's own demand history, pre-loaded
+  const stSel=(id,x)=>`<select id="${id}"><option value="none">none</option><option value="open">open</option><option value="building">building</option></select>`;
+  const regSel=id=>`<select id="${id}">${RG.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select>`;
+  let p='<tr><th>Region</th><th>Warehouse</th><th>ready day</th><th>Stock</th><th>Factory</th><th>Capacity (drums/day)</th><th>ready day</th><th>Capacity on order</th><th>arrives day</th><th>In transit to this warehouse (drums@day; …)</th><th>Batch in factory: drums left to make</th><th>batch size</th><th>for warehouse</th><th>by</th></tr>';
+  RG.forEach((n,r)=>{p+=`<tr><td style="color:${RCOL[r]};font-weight:bold">${n}</td>`+(r===0?'<td>open</td><td></td><td class="small">field above</td><td>open</td><td class="small">field above</td><td></td>':`<td>${stSel('pW'+r)}</td><td><input id="pWd${r}" type="number"></td><td><input id="pS${r}" type="number" value="0"></td><td>${stSel('pF'+r)}</td><td><input id="pC${r}" type="number" value="0"></td><td><input id="pFd${r}" type="number"></td>`)+
+    `<td><input id="pA${r}" type="number" value="0"></td><td><input id="pAd${r}" type="number"></td><td><input id="pT${r}" type="text" style="width:120px" placeholder="e.g. 200@1105"></td><td><input id="pQ${r}" type="number" value="0"></td><td><input id="pQb${r}" type="number" placeholder="= left"></td><td>${regSel('pQw'+r)}</td><td><select id="pQm${r}"><option value="truck">truck</option><option value="mail">mail</option></select></td></tr>`});
+  el('posTable').innerHTML=p;
+  [1,2,3,4].forEach(r=>el('pQw'+r).value=r);
+}
+const POSIDS=[].concat(...[0,1,2,3,4].map(r=>(r?['pW','pWd','pS','pF','pC','pFd']:[]).concat(['pA','pAd','pT','pQ','pQb','pQw','pQm']).map(k=>k+r)));
+const EXTRA=['planChoice','curMode','startClock','dPeak0'].concat(...[0,1,2,3,4].map(r=>['dType'+r,'dLev'+r,'dSlope'+r,'dMin'+r,'dMax'+r,'dHist'+r,'dUnit'+r]),POSIDS);
+/* Demand downloaded from team leanmachine's 3-day game (Headquarters, plot demand), 30 Nov 2026.
+   Calopeia: days 1-730. New markets: days 640-730 (tracking began on day 640). */
+const HIST3=["day,demand\n1,11\n2,7\n3,4\n4,8\n5,5\n6,8\n7,14\n8,6\n9,31\n10,7\n11,7\n12,19\n13,5\n14,6\n15,7\n16,5\n17,14\n18,25\n19,2\n20,4\n21,11\n22,22\n23,8\n24,10\n25,11\n26,16\n27,17\n28,12\n29,7\n30,4\n31,25\n32,2\n33,14\n34,13\n35,25\n36,13\n37,8\n38,17\n39,24\n40,6\n41,19\n42,33\n43,7\n44,18\n45,12\n46,7\n47,3\n48,25\n49,15\n50,38\n51,28\n52,22\n53,5\n54,22\n55,6\n56,10\n57,14\n58,23\n59,40\n60,18\n61,15\n62,41\n63,30\n64,23\n65,17\n66,28\n67,33\n68,28\n69,17\n70,55\n71,15\n72,35\n73,50\n74,39\n75,50\n76,35\n77,45\n78,69\n79,38\n80,23\n81,19\n82,42\n83,39\n84,27\n85,19\n86,22\n87,32\n88,27\n89,36\n90,50\n91,27\n92,56\n93,43\n94,37\n95,39\n96,56\n97,38\n98,32\n99,34\n100,40\n101,30\n102,42\n103,31\n104,56\n105,26\n106,42\n107,59\n108,37\n109,50\n110,51\n111,63\n112,53\n113,24\n114,61\n115,44\n116,58\n117,103\n118,22\n119,52\n120,64\n121,55\n122,60\n123,53\n124,58\n125,30\n126,72\n127,53\n128,78\n129,64\n130,62\n131,75\n132,40\n133,129\n134,64\n135,79\n136,69\n137,49\n138,45\n139,43\n140,62\n141,52\n142,48\n143,83\n144,45\n145,42\n146,83\n147,57\n148,61\n149,81\n150,59\n151,51\n152,68\n153,101\n154,80\n155,43\n156,64\n157,89\n158,94\n159,49\n160,77\n161,74\n162,56\n163,54\n164,67\n165,83\n166,56\n167,70\n168,58\n169,76\n170,74\n171,46\n172,80\n173,48\n174,67\n175,104\n176,41\n177,81\n178,70\n179,69\n180,133\n181,56\n182,56\n183,88\n184,64\n185,58\n186,80\n187,96\n188,60\n189,100\n190,74\n191,44\n192,77\n193,99\n194,109\n195,62\n196,70\n197,56\n198,74\n199,60\n200,36\n201,72\n202,78\n203,62\n204,84\n205,81\n206,67\n207,92\n208,110\n209,41\n210,57\n211,52\n212,96\n213,65\n214,88\n215,44\n216,65\n217,76\n218,73\n219,64\n220,40\n221,64\n222,56\n223,78\n224,43\n225,78\n226,64\n227,67\n228,80\n229,40\n230,71\n231,84\n232,29\n233,53\n234,72\n235,39\n236,63\n237,83\n238,31\n239,57\n240,44\n241,34\n242,97\n243,30\n244,42\n245,83\n246,29\n247,73\n248,67\n249,42\n250,67\n251,32\n252,37\n253,44\n254,58\n255,50\n256,34\n257,69\n258,47\n259,44\n260,46\n261,45\n262,77\n263,74\n264,42\n265,22\n266,88\n267,70\n268,43\n269,47\n270,46\n271,44\n272,53\n273,38\n274,44\n275,37\n276,10\n277,40\n278,26\n279,16\n280,24\n281,38\n282,33\n283,38\n284,67\n285,22\n286,12\n287,33\n288,33\n289,44\n290,27\n291,58\n292,20\n293,29\n294,18\n295,62\n296,10\n297,4\n298,23\n299,14\n300,34\n301,10\n302,10\n303,14\n304,16\n305,10\n306,18\n307,12\n308,36\n309,20\n310,3\n311,12\n312,18\n313,9\n314,6\n315,26\n316,13\n317,16\n318,10\n319,7\n320,6\n321,20\n322,13\n323,6\n324,38\n325,18\n326,7\n327,6\n328,5\n329,13\n330,19\n331,24\n332,6\n333,18\n334,2\n335,10\n336,12\n337,11\n338,5\n339,4\n340,26\n341,2\n342,14\n343,31\n344,28\n345,5\n346,3\n347,4\n348,4\n349,10\n350,3\n351,2\n352,3\n353,29\n354,15\n355,4\n356,5\n357,7\n358,1\n359,41\n360,3\n361,3\n362,6\n363,12\n364,10\n365,14\n366,5\n367,4\n368,9\n369,9\n370,1\n371,29\n372,6\n373,4\n374,1\n375,13\n376,2\n377,2\n378,26\n379,6\n380,2\n381,18\n382,11\n383,9\n384,7\n385,31\n386,18\n387,30\n388,2\n389,8\n390,15\n391,26\n392,6\n393,16\n394,13\n395,10\n396,4\n397,21\n398,11\n399,5\n400,4\n401,18\n402,21\n403,24\n404,4\n405,5\n406,12\n407,18\n408,10\n409,9\n410,33\n411,22\n412,63\n413,25\n414,19\n415,20\n416,15\n417,21\n418,25\n419,15\n420,23\n421,16\n422,19\n423,18\n424,22\n425,23\n426,27\n427,19\n428,47\n429,15\n430,5\n431,17\n432,39\n433,16\n434,43\n435,19\n436,51\n437,27\n438,28\n439,48\n440,14\n441,26\n442,46\n443,38\n444,13\n445,19\n446,48\n447,37\n448,49\n449,40\n450,49\n451,37\n452,38\n453,46\n454,31\n455,41\n456,16\n457,23\n458,26\n459,40\n460,47\n461,25\n462,26\n463,51\n464,28\n465,46\n466,45\n467,43\n468,26\n469,50\n470,26\n471,64\n472,33\n473,57\n474,38\n475,36\n476,40\n477,36\n478,79\n479,43\n480,47\n481,57\n482,37\n483,30\n484,38\n485,79\n486,46\n487,42\n488,43\n489,58\n490,49\n491,42\n492,59\n493,72\n494,48\n495,55\n496,59\n497,32\n498,32\n499,92\n500,51\n501,39\n502,24\n503,71\n504,88\n505,38\n506,59\n507,55\n508,55\n509,75\n510,28\n511,90\n512,27\n513,32\n514,58\n515,78\n516,48\n517,97\n518,106\n519,53\n520,43\n521,59\n522,28\n523,70\n524,72\n525,80\n526,53\n527,52\n528,64\n529,66\n530,62\n531,66\n532,94\n533,88\n534,37\n535,71\n536,89\n537,83\n538,72\n539,86\n540,53\n541,72\n542,107\n543,42\n544,76\n545,44\n546,45\n547,63\n548,53\n549,98\n550,89\n551,92\n552,51\n553,79\n554,95\n555,108\n556,61\n557,47\n558,73\n559,64\n560,45\n561,64\n562,74\n563,75\n564,59\n565,52\n566,71\n567,44\n568,59\n569,48\n570,76\n571,62\n572,41\n573,49\n574,72\n575,81\n576,101\n577,103\n578,35\n579,96\n580,77\n581,57\n582,81\n583,74\n584,52\n585,73\n586,58\n587,93\n588,33\n589,42\n590,59\n591,75\n592,34\n593,77\n594,64\n595,57\n596,91\n597,74\n598,84\n599,30\n600,35\n601,45\n602,55\n603,53\n604,64\n605,56\n606,75\n607,80\n608,30\n609,60\n610,71\n611,60\n612,50\n613,66\n614,67\n615,46\n616,48\n617,71\n618,68\n619,22\n620,36\n621,41\n622,36\n623,58\n624,63\n625,29\n626,29\n627,42\n628,75\n629,85\n630,61\n631,47\n632,39\n633,49\n634,54\n635,25\n636,32\n637,31\n638,36\n639,48\n640,32\n641,50\n642,21\n643,34\n644,49\n645,18\n646,33\n647,30\n648,35\n649,18\n650,33\n651,26\n652,34\n653,34\n654,30\n655,37\n656,65\n657,16\n658,15\n659,17\n660,14\n661,54\n662,17\n663,33\n664,12\n665,15\n666,21\n667,16\n668,24\n669,19\n670,10\n671,26\n672,39\n673,23\n674,14\n675,16\n676,26\n677,21\n678,29\n679,7\n680,13\n681,40\n682,4\n683,22\n684,9\n685,11\n686,29\n687,13\n688,56\n689,12\n690,19\n691,12\n692,26\n693,11\n694,21\n695,9\n696,11\n697,6\n698,8\n699,10\n700,12\n701,3\n702,38\n703,11\n704,13\n705,2\n706,23\n707,9\n708,5\n709,10\n710,9\n711,10\n712,11\n713,9\n714,5\n715,6\n716,27\n717,3\n718,1\n719,4\n720,27\n721,2\n722,13\n723,1\n724,27\n725,3\n726,17\n727,2\n728,8\n729,4\n730,10\n731,13\n732,12\n733,2\n734,11\n735,7\n736,1\n737,11\n738,5\n739,3\n740,6\n741,2\n742,11\n743,2\n744,11\n745,16\n746,27\n747,4\n748,18\n749,9\n750,23\n751,9\n752,18\n753,15\n754,4\n755,7\n756,7\n757,16\n758,5\n759,7\n760,6\n761,8\n762,6\n763,7\n764,6\n765,8\n766,21\n767,15\n768,9\n769,31\n770,16\n771,12\n772,2\n773,12\n774,30\n775,31\n776,13\n777,15\n778,9\n779,15\n780,27\n781,61\n782,15\n783,13\n784,8\n785,18\n786,8\n787,18\n788,31\n789,40\n790,23\n791,4\n792,19\n793,25\n794,26\n795,39\n796,28","day,demand\n640,17\n641,0\n642,0\n643,0\n644,6\n645,0\n646,0\n647,0\n648,0\n649,0\n650,0\n651,0\n652,0\n653,0\n654,0\n655,0\n656,0\n657,0\n658,0\n659,4\n660,0\n661,0\n662,14\n663,0\n664,5\n665,0\n666,0\n667,2\n668,0\n669,5\n670,6\n671,0\n672,41\n673,0\n674,3\n675,3\n676,0\n677,4\n678,15\n679,0\n680,5\n681,6\n682,8\n683,31\n684,0\n685,6\n686,8\n687,1\n688,10\n689,2\n690,5\n691,16\n692,15\n693,12\n694,7\n695,11\n696,3\n697,16\n698,4\n699,8\n700,18\n701,2\n702,11\n703,3\n704,4\n705,10\n706,20\n707,2\n708,5\n709,4\n710,29\n711,2\n712,10\n713,4\n714,1\n715,13\n716,4\n717,26\n718,7\n719,12\n720,2\n721,17\n722,3\n723,26\n724,17\n725,2\n726,9\n727,20\n728,45\n729,11\n730,10\n731,4\n732,11\n733,26\n734,7\n735,15\n736,6\n737,18\n738,27\n739,20\n740,6\n741,7\n742,6\n743,24\n744,7\n745,4\n746,31\n747,24\n748,9\n749,16\n750,13\n751,54\n752,13\n753,40\n754,5\n755,4\n756,10\n757,34\n758,9\n759,10\n760,23\n761,41\n762,11\n763,4\n764,14\n765,11\n766,39\n767,5\n768,18\n769,37\n770,18\n771,16\n772,19\n773,19\n774,38\n775,39\n776,10\n777,17\n778,10\n779,11\n780,49\n781,40\n782,25\n783,10\n784,19\n785,21\n786,29\n787,17\n788,29\n789,32\n790,8\n791,24\n792,31\n793,26\n794,33\n795,33\n796,39","day,demand\n640,5\n641,0\n642,0\n643,0\n644,0\n645,3\n646,0\n647,0\n648,3\n649,0\n650,9\n651,0\n652,3\n653,12\n654,4\n655,3\n656,2\n657,10\n658,5\n659,6\n660,8\n661,31\n662,4\n663,34\n664,35\n665,7\n666,6\n667,11\n668,17\n669,19\n670,16\n671,25\n672,52\n673,23\n674,32\n675,31\n676,28\n677,35\n678,64\n679,48\n680,11\n681,5\n682,3\n683,10\n684,10\n685,2\n686,52\n687,0\n688,12\n689,51\n690,17\n691,11\n692,0\n693,35\n694,2\n695,46\n696,1\n697,7\n698,9\n699,9\n700,47\n701,0\n702,0\n703,10\n704,24\n705,22\n706,9\n707,28\n708,3\n709,0\n710,21\n711,21\n712,10\n713,42\n714,9\n715,37\n716,4\n717,38\n718,9\n719,13\n720,2\n721,36\n722,19\n723,8\n724,2\n725,36\n726,25\n727,43\n728,4\n729,13\n730,2\n731,2\n732,0\n733,10\n734,19\n735,11\n736,10\n737,6\n738,17\n739,3\n740,32\n741,3\n742,42\n743,16\n744,11\n745,26\n746,15\n747,12\n748,13\n749,4\n750,9\n751,4\n752,48\n753,20\n754,3\n755,14\n756,0\n757,20\n758,21\n759,0\n760,21\n761,24\n762,10\n763,7\n764,42\n765,16\n766,8\n767,0\n768,15\n769,45\n770,6\n771,0\n772,3\n773,13\n774,50\n775,33\n776,0\n777,24\n778,0\n779,45\n780,16\n781,55\n782,32\n783,16\n784,18\n785,2\n786,13\n787,41\n788,37\n789,21\n790,5\n791,0\n792,0\n793,16\n794,7\n795,22\n796,8","day,demand\n640,0\n641,0\n642,0\n643,0\n644,0\n645,250\n646,0\n647,0\n648,0\n649,0\n650,0\n651,0\n652,0\n653,0\n654,0\n655,0\n656,0\n657,0\n658,0\n659,0\n660,0\n661,0\n662,0\n663,0\n664,0\n665,0\n666,0\n667,0\n668,0\n669,0\n670,250\n671,0\n672,0\n673,250\n674,0\n675,0\n676,0\n677,0\n678,0\n679,0\n680,0\n681,0\n682,0\n683,0\n684,0\n685,0\n686,0\n687,0\n688,0\n689,0\n690,0\n691,0\n692,0\n693,0\n694,0\n695,0\n696,0\n697,0\n698,0\n699,0\n700,250\n701,0\n702,0\n703,0\n704,0\n705,0\n706,0\n707,0\n708,0\n709,0\n710,0\n711,0\n712,0\n713,0\n714,0\n715,0\n716,0\n717,0\n718,0\n719,0\n720,0\n721,0\n722,0\n723,0\n724,0\n725,0\n726,0\n727,0\n728,0\n729,0\n730,0\n731,0\n732,0\n733,0\n734,0\n735,0\n736,250\n737,0\n738,0\n739,0\n740,250\n741,0\n742,0\n743,0\n744,0\n745,0\n746,0\n747,0\n748,0\n749,0\n750,250\n751,0\n752,0\n753,250\n754,0\n755,0\n756,0\n757,0\n758,0\n759,0\n760,0\n761,0\n762,0\n763,250\n764,0\n765,250\n766,250\n767,250\n768,0\n769,0\n770,0\n771,0\n772,0\n773,0\n774,0\n775,0\n776,0\n777,0\n778,0\n779,0\n780,0\n781,0\n782,250\n783,0\n784,0\n785,0\n786,0\n787,0\n788,0\n789,0\n790,0\n791,0\n792,0\n793,0\n794,0\n795,0\n796,250","day,demand\n640,3\n641,0\n642,0\n643,0\n644,0\n645,0\n646,0\n647,1\n648,0\n649,7\n650,0\n651,12\n652,0\n653,21\n654,4\n655,6\n656,10\n657,19\n658,8\n659,13\n660,31\n661,7\n662,50\n663,29\n664,62\n665,5\n666,12\n667,9\n668,11\n669,5\n670,23\n671,60\n672,36\n673,5\n674,27\n675,35\n676,8\n677,17\n678,0\n679,0\n680,3\n681,46\n682,0\n683,18\n684,0\n685,83\n686,41\n687,32\n688,2\n689,13\n690,0\n691,5\n692,0\n693,2\n694,13\n695,8\n696,9\n697,6\n698,17\n699,0\n700,1\n701,26\n702,4\n703,35\n704,6\n705,6\n706,4\n707,29\n708,32\n709,16\n710,27\n711,0\n712,21\n713,0\n714,34\n715,0\n716,16\n717,35\n718,19\n719,18\n720,25\n721,3\n722,6\n723,0\n724,25\n725,15\n726,0\n727,32\n728,11\n729,0\n730,3\n731,10\n732,12\n733,9\n734,3\n735,18\n736,0\n737,23\n738,14\n739,10\n740,34\n741,13\n742,35\n743,4\n744,3\n745,5\n746,11\n747,0\n748,28\n749,3\n750,4\n751,15\n752,18\n753,62\n754,15\n755,3\n756,14\n757,1\n758,0\n759,1\n760,9\n761,3\n762,28\n763,30\n764,37\n765,14\n766,29\n767,27\n768,2\n769,5\n770,16\n771,87\n772,35\n773,55\n774,19\n775,0\n776,16\n777,11\n778,11\n779,41\n780,35\n781,2\n782,27\n783,3\n784,2\n785,7\n786,4\n787,15\n788,7\n789,5\n790,35\n791,18\n792,15\n793,7\n794,30\n795,9\n796,0"];
+const LSKEY='scgNetPlanner.3day.v3';/* v2: defaults from the real 3-day game; ignore values saved by v1 */
+function save(){try{const o={clockDay730:true};FIELDS.forEach(f=>o[f[0]]=el(f[0]).value);EXTRA.forEach(k=>{if(el(k))o[k]=el(k).value});o.crossWater=el('crossWater').checked;localStorage.setItem(LSKEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(LSKEY)||'null');if(!o)return;if(!o.clockDay730&&Number(o.startDay)!==730)o.startClock='';for(const k in o){if(k==='crossWater')el(k).checked=!!o[k];else if(el(k)&&o[k]!=null)el(k).value=o[k]}}catch(e){}}
+
+let P={},M={},R=null;
+function readInputs(){
+  const msgs=[];P={};
+  FIELDS.forEach(f=>{const i=el(f[0]);let v=parseFloat(i.value);i.classList.remove('bad');
+    if(!isFinite(v)){msgs.push(`"${f[1]}" is not a number. The default ${f[2]} is used.`);v=f[2];i.classList.add('bad')}
+    if(v<f[4]){msgs.push(`"${f[1]}" must be at least ${f[4]}.`);v=f[4];i.classList.add('bad')}P[f[0]]=v});
+  ['truckCap','startDay','endDay','reviewDays','reps1','reps2','smoothW','td0','td1','td2','md0','md1','md2','whBuildDays','capBuildDays','transitDays0','declineStart','fitFrom'].forEach(k=>P[k]=Math.round(P[k]));
+  if(P.endDay<=P.startDay){msgs.push('Final day must be after the start day, so the start day is set to one day before it.');P.startDay=P.endDay-1}
+  if(P.endDay-P.startDay>3000){msgs.push('Horizon capped at 3,000 days.');P.endDay=P.startDay+3000}
+  for(const k in MAXV)if(P[k]>MAXV[k]){msgs.push(`"${(FIELDS.find(f=>f[0]===k)||[,k])[1]}" capped at ${fn(MAXV[k])}.`);P[k]=MAXV[k]}
+  if(P.declineStart>P.endDay)P.declineStart=P.endDay;
+  P.crossWater=el('crossWater').checked;
+  P.reps1=Math.min(P.reps1,20);P.reps2=Math.min(P.reps2,200);P.curMode=el('curMode').value;
+  P.tc=[P.tc0,P.tc1,P.tc2];P.mc=[P.mc0,P.mc1,P.mc2];P.td=[P.td0,P.td1,P.td2];P.md=[P.md0,P.md1,P.md2];P.fu=[P.fu0,P.fu1,P.fu2];
+  P.dem=[0,1,2,3,4].map(r=>{let a=Math.round(+el('dMin'+r).value),b=Math.round(+el('dMax'+r).value);
+    if(!(a>=1)){a=DEMDEF[r].min;msgs.push(`${RG[r]}: smallest order must be at least 1.`)}if(!(b>=1))b=DEMDEF[r].max;if(b<a)[a,b]=[b,a];
+    if(b>10000){msgs.push(`${RG[r]}: order sizes capped at 10,000 drums.`);b=10000;a=Math.min(a,b)}
+    let lev=parseFloat(el('dLev'+r).value),sl=parseFloat(el('dSlope'+r).value);
+    if(lev>1e5){msgs.push(`${RG[r]}: demand level capped at 100,000 drums/day.`);lev=1e5}if(Math.abs(sl)>1e3){msgs.push(`${RG[r]}: growth/swing capped at ±1,000.`);sl=Math.sign(sl)*1e3}
+    if(!isFinite(lev)||lev<0)msgs.push(`${RG[r]}: demand level is not a valid number, so 0 is used.`);
+    return{type:el('dType'+r).value,lev:isFinite(lev)&&lev>0?lev:0,slope:isFinite(sl)?sl:0,peak:r===0?(+el('dPeak0').value||0):0,a,b,mean:(a+b)/2,e2:((b-a+1)**2-1)/12+((a+b)/2)**2,text:el('dHist'+r).value,unit:el('dUnit'+r).value}});
+  P.clock=el('startClock').value?new Date(el('startClock').value):null;if(P.clock&&isNaN(P.clock))P.clock=null;
+  readPos(msgs);
+  return msgs}
+function readPos(msgs){
+  const S=P.startDay,N=P.endDay-S,pos=[];let restart=false;
+  const num=id=>{const s=el(id).value.trim();return s===''?NaN:Number(s)};
+  const relDay=(v,what)=>{if(!isFinite(v)||Math.round(v)<=S){msgs.push(`${what}: ready/arrival day must be after day ${S}, so day ${S+1} is used.`);return 1}return Math.min(N,Math.round(v)-S)};
+  for(let r=0;r<5;r++){
+    let whSt=r===0?'open':el('pW'+r).value,facSt=r===0?'open':el('pF'+r).value,whReady=0,facReady=0;
+    if(whSt==='building')whReady=relDay(num('pWd'+r),`${RG[r]} warehouse`);
+    let cap=r===0?P.cap0:Math.max(0,num('pC'+r)||0);
+    if(facSt==='building')facReady=relDay(num('pFd'+r),`${RG[r]} factory`);
+    if(facSt!=='none'&&whSt==='none'){msgs.push(`${RG[r]}: a factory is entered without a warehouse, so the warehouse is treated as open.`);whSt='open'}
+    if(facSt!=='none'&&cap<=0&&r>0){msgs.push(`${RG[r]}: the factory has no capacity entered, so it is ignored.`);facSt='none'}
+    let stock=r===0?P.wh0:Math.max(0,num('pS'+r)||0);if(whSt==='none'&&stock>0){msgs.push(`${RG[r]}: stock entered but no warehouse, so it is ignored.`);stock=0}
+    const addQ=Math.max(0,num('pA'+r)||0);let add=null;
+    if(addQ>0){if(facSt==='none')msgs.push(`${RG[r]}: capacity on order but no factory, so it is ignored.`);else add={q:addQ,ready:relDay(num('pAd'+r),`${RG[r]} capacity on order`)}}
+    const transit=[],txt=el('pT'+r).value.trim();
+    if(txt){if(whSt==='none')msgs.push(`${RG[r]}: shipment in transit but no warehouse, so it is ignored.`);
+      else for(const tok of txt.split(/[;\n]+/).map(s=>s.trim()).filter(Boolean)){const mt=/^(\d+(?:\.\d+)?)\s*@\s*(\d+)$/.exec(tok);
+        if(!mt||+mt[1]<=0||+mt[1]>1e7){msgs.push(`${RG[r]}: "${tok}" is not a valid shipment, so it is ignored. Write drums@day, e.g. 200@1105, separated by ";".`);continue}
+        transit.push({q:+mt[1],at:relDay(+mt[2],`${RG[r]} shipment`)})}}
+    let wip=null;const wq=Math.max(0,num('pQ'+r)||0);
+    if(wq>0){const w=+el('pQw'+r).value,bs=num('pQb'+r);let size=isFinite(bs)&&bs>0?bs:wq;
+      if(size<wq){msgs.push(`${RG[r]}: batch size is smaller than the drums left to make, so it is set equal.`);size=wq}
+      if(facSt==='none')msgs.push(`${RG[r]}: a batch in production but no factory, so it is ignored.`);else wip={q:wq,size,w,m:el('pQm'+r).value==='mail'?1:0}}
+    const lvl=facSt!=='none'?2:whSt!=='none'?1:0;
+    if(r>0&&lvl>0||add||transit.length||wip)restart=true;
+    pos.push({whSt,whReady,facSt,facReady,cap,stock,add,transit,wip,lvl})}
+  pos.forEach(p=>{if(p.wip&&pos[p.wip.w].whSt==='none'){msgs.push(`The batch in production is for ${RG[p.wip.w]}, which has no warehouse, so it is ignored.`);p.wip=null}});
+  if(pos[0].transit.length&&P.transit0>0)msgs.push('Using the dated Calopeia shipment list in Current position. It replaces the opening transit quantity. Include every outstanding shipment in the list.');
+  P.pos=pos;P.restart=restart}
+const lvl=r=>P.pos[r].lvl;
+const allowed=(r,o)=>lvl(r)===0||(lvl(r)===1?o!=='remote':o==='none'||o==='fac');
+function parseHist(text,unit,ms,name,msgs){const map=new Map();let idx=0,dup=0,out=0,bad=0,amb=0,firstAmb='',seen=0,shape=0;
+  const NUM=/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
+  text.split(/\r?\n/).forEach((line,lineIndex)=>{const t=line.trim();if(!t)return;
+    const parts=/[,;\t]/.test(line)?line.split(/[,;\t]/).map(p=>p.trim()):t.split(/\s+/);
+    if(parts.some(p=>p===''))throw Error(name+' history contains an empty cell on line '+(lineIndex+1)+'. Enter day and demand, using 0 for observed zero demand, or remove the incomplete row.');
+    if(!parts.every(p=>NUM.test(p))){if(seen===0&&!/\d/.test(t)){seen++;return}amb++;if(!firstAmb)firstAmb=t;return}// header allowed only as the first line
+    seen++;if(parts.length>2){amb++;if(!firstAmb)firstAmb=t;return}
+    if(shape&&shape!==parts.length){amb++;if(!firstAmb)firstAmb=t;return}shape=parts.length;
+    let d,v;if(parts.length===2){d=+parts[0];v=+parts[1];if(!Number.isInteger(d)){amb++;if(!firstAmb)firstAmb=t;return}}else{d=idx;v=+parts[0]}
+    idx=d+1;if(!isFinite(v)||v<0||v>1e6){bad++;return}if(d<0||d>P.startDay){out++;return}if(map.has(d))dup++;map.set(d,unit==='orders'?v*ms:v)});
+  if(amb)msgs.push(`${name}: ${amb} row(s) were ignored because they don't read as "value" or "day, value" consistently (first: "${firstAmb.slice(0,40)}"). Check the paste.`);
+  if(dup)msgs.push(`${name}: ${dup} repeated day(s) in the pasted data; the last value for each day was used.`);
+  if(out)msgs.push(`${name}: ${out} value(s) dated before day 0 or after day ${P.startDay} were ignored (history can't include future days).`);
+  if(bad)msgs.push(`${name}: ${bad} value(s) were negative, too large or unreadable and were ignored.`);
+  if(map.size){const ks=[...map.keys()].sort((a,b)=>a-b);map.desc=`read ${map.size} rows as ${shape===2?'day, value':'one value per day'} (day ${ks[0]} = ${map.get(ks[0]).toFixed(1)} … day ${ks[ks.length-1]} = ${map.get(ks[ks.length-1]).toFixed(1)} drums)`}
+  return map}
+function buildModel(){
+  const N=P.endDay-P.startDay,msgs=[],info=[],lam=[],place=[];
+  const eol=t=>t<P.declineStart?1:Math.max(0,(P.endDay-t)/Math.max(1,P.endDay-P.declineStart));
+  P.dem.forEach((dm,r)=>{const L=new Float64Array(N),hist=dm.text.trim()?parseHist(dm.text,dm.unit,dm.mean,RG[r],msgs):null;let used='typed';
+    if(r===0){
+      if(hist&&hist.size>=30){const days=[...hist.keys()].sort((a,b)=>a-b),lo=days[0],w=P.smoothW,S=365;let mean=0;hist.forEach(v=>mean+=v);mean/=hist.size;
+        const seasonal=t=>{let s=0,c=0;for(let k=t-S;k>=lo-w;k-=S)for(let j=-w;j<=w;j++){const v=hist.get(k+j);if(v!==undefined){s+=v;c++}}return c?s/c:mean};
+        let residual=0,exposure=0;
+        for(let t=Math.max(731,P.startDay-29);t<=P.startDay;t++){
+          if(hist.has(t)&&eol(t)>0){residual+=hist.get(t)-seasonal(t)*eol(t);exposure+=eol(t)}
+        }
+        // Shrink the recent level adjustment toward the seasonal baseline on sparse observations.
+        const offset=residual/(exposure+10);
+        for(let d=0;d<N;d++)L[d]=Math.max(0,seasonal(P.startDay+d)+offset);
+        used=`pasted history: ${hist.desc}, mean ${mean.toFixed(1)}, recent seasonal adjustment ${offset.toFixed(1)} drums/day`}
+      else{for(let d=0;d<N;d++){const t=P.startDay+d;L[d]=Math.max(0,dm.lev+dm.slope*Math.cos(2*Math.PI*(t-dm.peak)/365))}if(hist)msgs.push(`${RG[0]}: only ${hist.size} values pasted, so the typed curve is used.`)}
+    }else{let lev=dm.lev,anchorDay=730,sl=dm.type==='linear'?dm.slope:0;
+      if(hist){const pts=[...hist.entries()].filter(([d])=>d>=P.fitFrom&&eol(d)>0)
+          .map(([d,v])=>[Math.min(d,P.declineStart),v/eol(d)]);
+        if(pts.length>=10){const n=pts.length,mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;
+          anchorDay=Math.min(P.startDay,P.declineStart);
+          if(dm.type==='linear'){let sxy=0,sxx=0;pts.forEach(([x,y])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2});sl=sxx>0?sxy/sxx:0;lev=my+sl*(anchorDay-mx)}else{lev=my;sl=0}
+          used=`${hist.desc}; fitted from ${n} days since day ${P.fitFrom}: level ${lev.toFixed(2)}${dm.type==='linear'?`, growth ${sl.toFixed(4)}/day`:''}`}
+        else msgs.push(`${RG[r]}: fewer than 10 pasted values from day ${P.fitFrom}, so the typed level is used.`)}
+      for(let d=0;d<N;d++){const t=P.startDay+d;L[d]=Math.max(0,lev+sl*(Math.min(t,P.declineStart)-anchorDay))}}
+    for(let d=0;d<N;d++)L[d]*=eol(P.startDay+d)*P.demMult;
+    lam.push(L);const def=DEMDEF[r];
+    place.push(used==='typed'&&Math.abs(dm.lev-def.lev)<1e-9&&Math.abs(dm.slope-(r===0?def.amp:def.slope))<1e-9);
+    info.push(`<span style="color:${RCOL[r]}">${RG[r]}</span>: ${used}${place[r]?' <b>(placeholder)</b>':''}`);
+    {const u=el('dUse'+r);if(u)u.innerHTML=used==='typed'?`<b>typed</b> values${place[r]?' (placeholder)':''}`:`<b>pasted</b> data`}});
+  const avg=lam.map(L=>L.reduce((a,b)=>a+b,0)/N);
+  M={N,lam,avg,place,anyPlace:place.some(x=>x),info:info.join(' · ')};
+  return msgs}
+const td=(c)=>P.td[c],md=c=>P.md[c];
+function rateVar(r){const dm=P.dem[r];return dm.e2/dm.mean}
+
+/* ---------------- scenarios ---------------- */
+function makeScen(reps,seed){const rng=mulberry32(seed),out=[];
+  for(let k=0;k<reps;k++){const regs=[];for(let r=0;r<5;r++){const dm=P.dem[r],offs=new Int32Array(M.N+1),sz=[];
+      for(let d=0;d<M.N;d++){const n=poisson(M.lam[r][d]/dm.mean,rng);for(let i=0;i<n;i++)sz.push(dm.a+Math.floor(rng()*(dm.b-dm.a+1)));offs[d+1]=sz.length}
+      regs.push({offs,sz:Int32Array.from(sz)})}out.push(regs)}return out}
+
+/* ---------------- network from a configuration ---------------- */
+const hasWh=(cfg,r)=>r===0||cfg.o[r]==='wh'||cfg.o[r]==='fac';
+const hasFac=(cfg,r)=>r===0||cfg.o[r]==='fac';
+function prim(cfg,r,d,wr){if(r===0)return 0;const o=cfg.o[r];if(o==='none')return-1;if(o==='remote')return 0;if(d>=wr[r])return r;return r===4?-1:0}
+// Largest truck batch the starting cash can pay for (production + one truck); used when a full truck is unaffordable.
+const qAfford=()=>Math.floor((P.cash0-P.batchFixed-P.tc0)/Math.max(1e-9,P.batchVar));
+const PRIO=[0,3,2,1,4];  // Calopeia, Sorange, Tyran, Entworpe, Fardo
+const LANEDEF=()=>({Q:Math.max(1,Math.min(P.truckCap,qAfford())),mode:'truck',z:1});
+const whPlanReady=r=>{const p=P.pos[r];return r===0||p.whSt==='open'?0:p.whSt==='building'?p.whReady:P.whBuildDays};
+const facPlanReady=r=>{const p=P.pos[r];return r===0||p.facSt==='open'?0:p.facSt==='building'?p.facReady:P.capBuildDays};
+function planDemand(cfg){const N=M.N,wr=[0,1,2,3,4].map(r=>hasWh(cfg,r)?whPlanReady(r):1e9);
+  const Dw=[0,1,2,3,4].map(()=>new Float64Array(N)),Vw=[0,1,2,3,4].map(()=>new Float64Array(N));const rv=[0,1,2,3,4].map(rateVar);
+  for(let r=0;r<5;r++)for(let d=0;d<N;d++){const p=prim(cfg,r,d,wr);if(p>=0){Dw[p][d]+=M.lam[r][d];Vw[p][d]+=M.lam[r][d]*rv[r]}}
+  return{wr,Dw,Vw}}
+function netOf(cfg){
+  const N=M.N,{wr,Dw,Vw}=planDemand(cfg),fd=P.capBuildDays,fR=[0,1,2,3,4].map(facPlanReady);
+  const cumW=Dw.map(D=>{const c=new Float64Array(N+1);for(let d=0;d<N;d++)c[d+1]=c[d]+D[d];return c});
+  const capNew=[0,0,0,0,0];
+  for(let r=1;r<5;r++)if(hasFac(cfg,r)){
+    if(lvl(r)===2)capNew[r]=P.pos[r].cap+(P.pos[r].add?P.pos[r].add.q:0);
+    else if(cfg.siteCapacity&&cfg.siteCapacity[r])capNew[r]=cfg.siteCapacity[r];
+    else{let s=0,c=0;for(let d=Math.min(fR[r],N-1);d<N;d++){s+=Dw[r][d];c++}capNew[r]=Math.max(1,Math.round(cfg.sf*s/Math.max(c,1)))}}
+  const capC=P.cap0+(P.pos[0].add?P.pos[0].add.q:0)+cfg.cAdd;
+  const buys=[];
+  for(let r=1;r<5;r++)if(hasWh(cfg,r)&&lvl(r)===0)buys.push({kind:'wh',r,cost:P.whCost,delay:P.whBuildDays,last:N-P.whBuildDays-1});
+  for(let r=1;r<5;r++)if(hasFac(cfg,r)&&lvl(r)<2)buys.push({kind:'fac',r,cap:capNew[r],cost:P.facBuilding+P.capCost*capNew[r],delay:fd,last:N-fd-1});
+  if(cfg.cAdd>0)buys.push({kind:'cadd',r:0,cap:cfg.cAdd,cost:P.capCost*cfg.cAdd,delay:fd,last:N-fd-1});
+  const lanes=[];
+  // Priority level per destination warehouse (higher = served first when several routes trigger).
+  // Calopeia lowest: its order point is often "run flat out", which would otherwise starve the small
+  // regional warehouses. All different, so the game never has to break a tie (its tie rule isn't documented).
+  const mk=(f,w,from,to,planTo)=>{const key=f+'>'+w,lp=Object.assign(LANEDEF(),{prio:PRIO[w]},(cfg.lp||{})[key]||{});lanes.push({f,w,c:cls(f,w),key,from:Math.max(0,Math.min(N,from)),to:Math.min(N,to),planTo:Math.min(N,planTo==null?to:planTo),...lp})};
+  for(let w=0;w<5;w++){if(!hasWh(cfg,w))continue;
+    if(w===0)mk(0,0,0,N);
+    // cfg.noTemp: no temporary Calopeia-factory route into a region whose own factory is being built
+    // (the Calopeia warehouse can still serve that region's customers directly in the meantime).
+    else if(hasFac(cfg,w)){const c=cls(0,w);if(fR[w]>0&&!cfg.noTemp)mk(0,w,wr[w]-P.td[c],N,Math.max(wr[w]-P.td[c],fR[w]));mk(w,w,fR[w],N)}
+    else mk(0,w,wr[w]-P.td[cls(0,w)],N)}
+  const byF=[[],[],[],[],[]];lanes.forEach(l=>byF[l.f].push(l));
+  lanes.forEach(ln=>{
+    const Cf=ln.f===0?capC:capNew[ln.f],w=ln.w,rop=new Float64Array(N);
+    if(ln.abs!=null){for(let d=ln.from;d<ln.to;d++)rop[d]=ln.abs;ln.rop=rop;ln.L=0;return}
+    let sw=0,sf=0;const shEnd=ln.planTo>ln.from?ln.planTo:ln.to;for(let d=ln.from;d<shEnd;d++){sw+=Dw[w][d];let tot=0;for(const l2 of byF[ln.f])if(d>=l2.from&&d<l2.planTo)tot+=Dw[l2.w][d];sf+=tot}
+    ln.share=sf>0?sw/sf:1;const Ce=Cf*ln.share,L=(Cf>0?Math.ceil(ln.Q/Cf):N)+(ln.mode==='mail'?P.md[ln.c]:P.td[ln.c]);
+    const pb=new Float64Array(N+1);for(let u=N-1;u>=0;u--)pb[u]=Math.max(0,Dw[w][u]-Ce+pb[u+1]);
+    const raw=new Float64Array(N);for(let d=ln.from;d<ln.to;d++){const e=Math.min(N,d+L);const e2=Math.min(N,e+120);raw[d]=(cumW[w][e]-cumW[w][d])+Math.min(e<N?pb[e]:0,cumW[w][e2]-cumW[w][e])+ln.z*Math.sqrt(L*Vw[w][d])}
+    for(let b=ln.from;b<ln.to;b+=P.reviewDays){const e=Math.min(ln.to,b+P.reviewDays);let m=0;for(let d=b;d<e;d++)m=Math.max(m,raw[d]);m=Math.round(m);for(let d=b;d<e;d++)rop[d]=m}
+    ln.rop=rop;ln.L=L});
+  if(cfg.noProd)lanes.forEach(ln=>ln.rop=new Float64Array(N));/* stop-production plan: every screen shows order point 0 */
+  const reserve=P.batchFixed+P.batchVar*P.truckCap+P.tc0;
+  const facCum=[0,1,2,3,4].map(f=>{const c=new Float64Array(N+1);for(let d=0;d<N;d++){let t=0;for(const l of byF[f])if(d>=l.from&&d<l.planTo)t+=Dw[l.w][d];c[d+1]=c[d]+t}return c});
+  return{cfg,lanes,byF,buys,capNew,capC,Dw,Vw,cumW,facCum,wrPlan:wr,reserve}}
+
+/* ---------------- simulator ---------------- */
+const FB=[0,1,2,3,4].map(r=>[0,1,2,3,4].sort((a,b)=>cls(a,r)-cls(b,r)||a-b));
+function plannedQuantity(lane,day){return lane.reduceDay!=null&&day>=lane.reduceDay?lane.smallQ:lane.Q}
+function sim(nt,sc,rec){
+  const N=M.N,cfg=nt.cfg,hD=P.holdYear/365,iD=P.interest/365,W=N+1;
+  let dispatchCash=0,reservedInTransit=0,cash=P.cash0,endStart=-1;const st=new Float64Array(5),tr=new Float64Array(5),arr=new Float64Array(5*W);
+  st[0]=P.wh0;if(P.transit0>0&&!P.pos[0].transit.length){arr[Math.max(0,Math.min(N,P.transitDays0))]+=P.transit0;tr[0]+=P.transit0}
+  const wr=[0,1e9,1e9,1e9,1e9],cap=new Float64Array(5),capT=new Float64Array(5);cap[0]=P.cap0;const pend=[];let bi=0;
+  const work=new Float64Array(5),bq=new Float64Array(5),bm=new Int8Array(5),bw=new Int8Array(5);
+  for(let r=0;r<5;r++){const p=P.pos[r];
+    if(r>0){wr[r]=p.whSt==='open'?0:p.whSt==='building'?p.whReady:1e9;st[r]=p.stock;
+      if(p.facSt==='open')cap[r]=p.cap;else if(p.facSt==='building')pend.push({r,cap:p.cap,at:p.facReady})}
+    if(p.add)pend.push({r,cap:p.add.q,at:p.add.ready});
+    for(const t of p.transit){arr[r*W+Math.min(N,t.at)]+=t.q;tr[r]+=t.q}
+    if(p.wip){work[r]=p.wip.q;bq[r]=p.wip.size;bw[r]=p.wip.w;bm[r]=p.wip.m}}
+  for(let r=0;r<5;r++)capT[r]=cap[r];pend.forEach(p=>capT[p.r]+=p.cap);
+  const sold=new Float64Array(5),lost=new Float64Array(5);const endF=cfg.endF,stg=cfg.stage||{x:0},lastStage=N-P.capBuildDays-1;
+  for(let d=0;d<N;d++){
+    cash+=dispatchCash;dispatchCash=0;reservedInTransit=0;
+    while(bi<nt.buys.length){const b=nt.buys[bi];if(d>b.last){bi++;continue}if(cash<b.cost+nt.reserve)break;cash-=b.cost;
+      if(b.kind==='wh')wr[b.r]=d+b.delay;else{pend.push({r:b.r,cap:b.cap,at:d+b.delay});capT[b.r]+=b.cap}if(rec)rec.buys.push({d,kind:b.kind,r:b.r,cap:b.cap||0,cost:b.cost,ready:d+b.delay});bi++}
+    if(stg.x>0&&d%P.reviewDays===0&&d<=lastStage)for(let f=0;f<5;f++){if(capT[f]<=0)continue;
+      const a=d+P.capBuildDays,e=Math.min(N,a+120);if(e<=a)continue;const dem=(nt.facCum[f][e]-nt.facCum[f][a])/(e-a);
+      if(dem>stg.th*capT[f]){const cost=stg.x*P.capCost;if(cash>=cost+nt.reserve){cash-=cost;pend.push({r:f,cap:stg.x,at:a});capT[f]+=stg.x;if(rec)rec.buys.push({d,kind:'stage',r:f,cap:stg.x,cost,ready:a})}}}
+    for(let i=0;i<pend.length;i++)if(pend[i].at===d)cap[pend[i].r]+=pend[i].cap;
+    for(let w=0;w<5;w++){const a=arr[w*W+d];if(a){st[w]+=a;tr[w]-=a}}
+    // Game rule (Order Fulfillment page): a warehouse fills from its stock first, then by committing stock
+    // en route that arrives within the customer's 1-day lead time (here: arriving tomorrow). Unfilled units are lost.
+    // Warehouses are tried nearest first (fulfilment policy "nearest").
+    const fill=(w,r,need)=>{let take=Math.min(need,st[w]);if(take>0){st[w]-=take;cash+=take*(P.price-P.fu[cls(w,r)]);sold[r]+=take;need-=take}
+      if(need>0&&d+1<N){const k=w*W+d+1,a=arr[k];if(a>0){const t2=Math.min(need,a);arr[k]-=t2;tr[w]-=t2;reservedInTransit+=t2;dispatchCash+=t2*(P.price-P.fu[cls(w,r)]);sold[r]+=t2;need-=t2}}
+      return need};
+    for(let r=0;r<5;r++){const p=prim(cfg,r,d,wr);if(p<0)continue;const o=sc[r];
+      for(let i=o.offs[d];i<o.offs[d+1];i++){let need=fill(p,r,o.sz[i]);
+        if(need>0)for(const w of FB[r]){if(w===p||wr[w]>d||(!P.crossWater&&cls(w,r)===2))continue;need=fill(w,r,need);if(need<=0)break}
+        lost[r]+=need}}
+    for(let f=0;f<5;f++){if(cap[f]<=0)continue;let capLeft=cap[f];
+      while(capLeft>1e-9){
+        if(work[f]>0){const x=Math.min(work[f],capLeft);work[f]-=x;capLeft-=x;
+          if(work[f]<=1e-9){work[f]=0;const w=bw[f],c=cls(f,w),lead=bm[f]?P.md[c]:P.td[c];if(lead<=0)st[w]+=bq[f];else{arr[w*W+Math.min(N,d+lead)]+=bq[f];tr[w]+=bq[f]}}continue}
+        if(cfg.noProd)break;
+        const cands=[];
+        // Game rule (Order Point page): a route triggers when stock + en route <= order point and quantity > 0.
+        // If several routes trigger, the factory serves the highest priority level first.
+        for(const ln of nt.byF[f]){if(d<ln.from||d>=ln.to||!(ln.Q>0)||(ln.stop!=null&&d>=ln.stop))continue;/* ln.stop: planned stop day (quantity 0 from then on) */const w=ln.w;if(ln.f!==w&&cap[w]>0)continue;const R=ln.rop[d],IP=st[w]+tr[w];if(IP<=R)cands.push([IP/Math.max(R,1e-9),ln])}
+        if(!cands.length)break;cands.sort((a,b)=>(b[1].prio-a[1].prio)||(a[0]-b[0]));let started=false;
+        for(const[,ln]of cands){const w=ln.w,c=ln.c,IP=st[w]+tr[w];let q=plannedQuantity(ln,d),cut=false;
+          if(endF<1e8){const rem=endF*(nt.cumW[w][N]-nt.cumW[w][d+1])-IP;if(rem<0.5){if(endStart<0)endStart=d;continue}if(rem<q){q=Math.ceil(rem);cut=true;if(endStart<0)endStart=d}}
+          let m=ln.mode==='mail'?1:0;const fin=d+Math.floor((cap[f]-capLeft+q-1e-9)/cap[f]);
+          if(cfg.autoMail&&m===0&&((cut&&q*P.mc[c]<Math.ceil(q/P.truckCap)*P.tc[c])||(fin+P.td[c]>=N&&fin+P.md[c]<N)))m=1;
+          const arrive=fin+(m?P.md[c]:P.td[c]);if(!cfg.naive&&arrive>=N)continue;if(wr[w]>arrive)continue;
+          const cost=P.batchFixed+P.batchVar*q+(m?q*P.mc[c]:Math.ceil(q/P.truckCap)*P.tc[c]);if(cash<cost)continue;
+          cash-=cost;work[f]=q;bq[f]=q;bm[f]=m;bw[f]=w;started=true;if(rec)rec.ev.push([d,f,w,q,m]);break}
+        if(!started)break}}
+    let inv=reservedInTransit;for(let w=0;w<5;w++)inv+=st[w]+tr[w];cash-=inv*hD;if(cash>0)cash*=1+iD;
+    if(rec){for(let w=0;w<5;w++){rec.st[w][d]=st[w];if(rec.ip)rec.ip[w][d]=st[w]+tr[w]}rec.cash[d]=cash}}
+  return{cash,sold,lost,endStart}}
+function evalNt(nt,scen){const xs=new Float64Array(scen.length),sold=new Float64Array(5),lost=new Float64Array(5);let s=0;
+  for(let k=0;k<scen.length;k++){const r=sim(nt,scen[k]);xs[k]=r.cash;s+=r.cash;for(let i=0;i<5;i++){sold[i]+=r.sold[i]/scen.length;lost[i]+=r.lost[i]/scen.length}}
+  const mean=s/scen.length;let v=0;for(const x of xs)v+=(x-mean)**2;const sd=Math.sqrt(v/Math.max(1,scen.length-1));
+  return{mean,ci:1.96*sd/Math.sqrt(scen.length),xs,sold,lost}}
+function evalCfg(cfg,scen){const nt=netOf(cfg),xs=new Float64Array(scen.length),sold=new Float64Array(5),lost=new Float64Array(5);let s=0;
+  for(let k=0;k<scen.length;k++){const r=sim(nt,scen[k]);xs[k]=r.cash;s+=r.cash;for(let i=0;i<5;i++){sold[i]+=r.sold[i]/scen.length;lost[i]+=r.lost[i]/scen.length}}
+  const mean=s/scen.length;let v=0;for(const x of xs)v+=(x-mean)**2;const sd=Math.sqrt(v/Math.max(1,scen.length-1));
+  return{mean,ci:1.96*sd/Math.sqrt(scen.length),xs,sold,lost}}
+const cfgKey=c=>JSON.stringify([c.o,c.cAdd,c.sf,c.lp,c.endF,c.autoMail,c.stage,c.noProd,c.noTemp]);
+const clone=c=>JSON.parse(JSON.stringify(c));
+
+/* ---------------- search ---------------- */
+const ENDS=[{endF:1e9,autoMail:false,k:'none'},{endF:0.85,autoMail:true,k:'85m'},{endF:0.95,autoMail:true,k:'95m'},{endF:1.05,autoMail:true,k:'105m'},{endF:0.95,autoMail:false,k:'95t'}];
+function buildGrid(){const g=[],fd=P.capBuildDays,N=M.N;
+  for(let code=0;code<256;code++){const o=['serve',OPTS[code&3],OPTS[code>>2&3],OPTS[code>>4&3],OPTS[code>>6&3]];
+    if(![1,2,3,4].every(r=>allowed(r,o[r])))continue;
+    const base={o,cAdd:0,sf:1,lp:{},endF:0.95,autoMail:true};const{Dw}=planDemand(base);
+    let s=0,c=0;for(let d=Math.min(fd,N-1);d<N;d++){let t=0;for(let w=0;w<5;w++)if(!hasFac(base,w)||w===0)t+=Dw[w][d];s+=t;c++}
+    const need=Math.max(0,s/Math.max(c,1)-P.cap0-(P.pos[0].add?P.pos[0].add.q:0));
+    const adds=fd>=N?[0]:[...new Set([0,Math.ceil(need*0.8),Math.ceil(need),Math.ceil(need*1.2),need<1?3:0])].sort((a,b)=>a-b);
+    const sfs=[1,2,3,4].some(r=>o[r]==='fac'&&lvl(r)<2)?[0.8,1,1.2]:[1];
+    for(const cAdd of adds)for(const sf of sfs)g.push({o,cAdd,sf,lp:{},endF:0.95,autoMail:true,stage:{x:0}})}
+  return g}
+const NDIMS=['o1','o2','o3','o4','cAdd','sf'];
+const dimV=(c,d)=>d[0]==='o'?c.o[+d[1]]:c[d];
+let running=false,stale=false,inputVer=0;
+const STALEMSG='<div class="err" style="text-align:center" id="staleBanner"><b>Inputs changed since this plan was calculated.</b> Press Recalculate on Setup before using these screens. Live check is disabled until then.</div>';
+function markStale(event){if(event?.target?.id==='gameFiles')return;inputVer++;if(!R||stale)return;stale=true;if(!el('staleBanner'))el('status').insertAdjacentHTML('afterbegin',STALEMSG)}
+function fardoLocalPlan(){
+  // Express dates relative to the decline so the same policy can be evaluated on another horizon.
+  const remaining=P.declineStart-P.startDay;
+  const route=(orderPoint,batch,stopOffset,cutOffset)=>{
+    const lane={mode:'truck',Q:batch,abs:orderPoint,stop:Math.max(0,Math.min(M.N,remaining+stopOffset))};
+    if(cutOffset!=null){
+      if(remaining+cutOffset<=0)lane.Q=P.truckCap;
+      else if(remaining+cutOffset<lane.stop)Object.assign(lane,{reduceDay:remaining+cutOffset,smallQ:P.truckCap})
+    }
+    return lane
+  };
+  return {o:['serve','fac','remote','remote','fac'],cAdd:0,sf:1,siteCapacity:{1:61,4:15},noTemp:true,
+    endF:1e9,autoMail:false,stage:{x:0},lp:{
+      '0>0':route(7000,2*P.truckCap,-1,-8),'1>1':route(7000,2*P.truckCap,8,-18),
+      '4>4':route(650,P.truckCap,-10,null)}}
+}
+const ALTLAB={localLean:'Local factories with lower Sorange inventory',fardo:'Sorange + Fardo local factories',search:'Best plan from the network search',current:'Keep current settings (current sites, no new builds, Calopeia route at your current order point, batch and shipping)',stop:'Stop production now (finish batches already started, then sell existing stock only)'};
+function altTable(){return rankTable(R.alts,x=>ALTLAB[x.v])+(['current','stop'].includes(R.winner)?`<div class="warn"><b>${ALTLAB[R.winner]}</b> beats every network the search tested, so the screens below follow it. This usually means prices, costs or the remaining time make new batches unprofitable.</div>`:'')}
+async function run(){
+  if(running)return;running=true;el('run').disabled=true;const runVer=inputVer;
+  const reject=()=>{if(R){stale=true;if(!el('staleBanner'))el('status').insertAdjacentHTML('afterbegin',STALEMSG)}};
+  try{
+  const msgs=readInputs().concat(buildModel());save();
+  el('demInfo').innerHTML=M.info;el('valMsg').innerHTML=msgs.length?`<div class="err">${msgs.map(esc).join('<br>')}</div>`:'';
+  let orders=0;for(let r=0;r<5;r++)orders+=M.avg[r]*M.N/P.dem[r].mean;orders*=P.reps1+P.reps2;
+  if(!(orders<3e7)){el('valMsg').insertAdjacentHTML('beforeend',`<div class="err">These inputs would generate about ${fn(orders/1e6)} million simulated orders, too many for the browser. Lower the demand levels, raise the order sizes or reduce the number of simulation runs.</div>`);reject();return}
+  const t0=performance.now(),grid=buildGrid(),scen1=makeScen(P.reps1,111),scen2=makeScen(P.reps2,222),prog=(p,t)=>{el('bar').firstElementChild.style.width=(100*p)+'%';el('prog').textContent=t};
+  const s1=new Float64Array(grid.length);
+  for(let i=0;i<grid.length;i++){s1[i]=evalCfg(grid[i],scen1).mean;if(i%20===0){prog(0.6*i/grid.length,`Screening networks ${fn(i)} / ${fn(grid.length)}…`);await yieldUI()}}
+  // stage 2
+  const cand=new Map();const addC=j=>cand.set(j,1);
+  NDIMS.forEach(dim=>{const b=new Map();grid.forEach((c,j)=>{const v=dimV(c,dim);if(!b.has(v)||s1[j]>s1[b.get(v)])b.set(v,j)});b.forEach(addC)});
+  [...grid.keys()].sort((a,b)=>s1[b]-s1[a]).slice(0,20).forEach(addC);
+  const res=new Map();let k=0;for(const j of cand.keys()){res.set(j,evalCfg(grid[j],scen2));k++;prog(0.6+0.15*k/cand.size,`Re-testing ${k} / ${cand.size} finalist networks…`);await yieldUI()}
+  let bestJ=-1;res.forEach((r,j)=>{if(bestJ<0||r.mean>res.get(bestJ).mean)bestJ=j});
+  const rankN={};NDIMS.forEach(dim=>{const by=new Map();res.forEach((r,j)=>{const v=dimV(grid[j],dim);if(!by.has(v)||r.mean>res.get(by.get(v)).mean)by.set(v,j)});
+    rankN[dim]=[...by.entries()].map(([v,j])=>({v,cfg:grid[j],r:res.get(j)})).sort((a,b)=>b.r.mean-a.r.mean)});
+  let best=clone(grid[bestJ]),bestR=res.get(bestJ);const rankL={},memo=new Map();
+  const ev=async c=>{const key=cfgKey(c);if(memo.has(key))return memo.get(key);const r=evalCfg(c,scen2);memo.set(key,r);await yieldUI();return r};
+  // staged capacity rule
+  let totAvg=0;for(let r=0;r<5;r++)if(r===0||best.o[r]!=='none')totAvg+=M.avg[r];const unit=Math.max(1,Math.round(totAvg*0.1));
+  const STG=[{x:0,th:1}].concat([unit,2*unit].flatMap(x=>[0.9,1,1.1].map(th=>({x,th}))));
+  const rowsS=[];for(const s of STG){let top=null;
+    for(const ca of s.x?[...new Set([0,Math.round(best.cAdd/2),best.cAdd])]:[best.cAdd]){const c=clone(best);c.stage=s;c.cAdd=ca;const r=await ev(c);if(!top||r.mean>top.r.mean)top={v:s.x+'|'+s.th,s,cfg:c,r}}
+    rowsS.push(top)}
+  rowsS.sort((a,b)=>b.r.mean-a.r.mean);best=rowsS[0].cfg;bestR=rowsS[0].r;rankL.stage=rowsS;
+  // stage 3: tune each route
+  const lanes0=netOf(best).lanes;const vals={mode:['truck','mail'],Q:[...new Set([0.1,0.2,0.3,0.5,0.75,1,1.5,2].map(f=>Math.max(1,Math.round(f*P.truckCap))).concat(qAfford()>=1&&qAfford()<P.truckCap?[qAfford()]:[]))].sort((a,b)=>a-b),z:[0,0.5,1,1.65,2.33]};
+  let step=0;const tot=2*lanes0.length*3+ENDS.length;
+  for(let pass=0;pass<2;pass++)for(const ln of lanes0)for(const par of['mode','Q','z']){
+    const rows=[];for(const v of vals[par]){const c=clone(best);c.lp[ln.key]=Object.assign(LANEDEF(),c.lp[ln.key]||{},{[par]:v});rows.push({v,cfg:c,r:await ev(c)})}
+    rows.sort((a,b)=>b.r.mean-a.r.mean);best=rows[0].cfg;bestR=rows[0].r;if(pass===1)rankL[ln.key+'|'+par]=rows;
+    step++;prog(0.75+0.25*step/tot,`Tuning route settings ${step} / ${tot}…`)}
+  // Temporary route test: is it better to leave the Calopeia factory → new-region route off until the local factory runs?
+  if(netOf(best).lanes.some(l=>l.planTo<l.to)){const c=clone(best);c.noTemp=true;const rT=await ev(c);
+    const rows=[{v:'with',cfg:best,r:bestR},{v:'without',cfg:c,r:rT}].sort((a,b)=>b.r.mean-a.r.mean);rankL.temp=rows;best=rows[0].cfg;bestR=rows[0].r}
+  const rowsE=[];for(const e of ENDS){const c=clone(best);c.endF=e.endF;c.autoMail=e.autoMail;rowsE.push({v:e.k,e,cfg:c,r:await ev(c)})}
+  // Fixed stop days: each route runs with its normal batch and shipping, then quantity 0 from a chosen day.
+  // Needs no daily endgame adjustments in the game. Days searched route by route on the same demand runs.
+  {const N=M.N,perm=netOf(best).lanes.filter(l=>l.planTo>=l.to);let sd=clone(best);sd.endF=1e9;sd.autoMail=false;
+    perm.forEach(l=>{sd.lp[l.key]=Object.assign(LANEDEF(),sd.lp[l.key]||{},{stop:N-15})});
+    const days=[];for(let d=Math.max(0,P.declineStart-P.startDay-60);d<N;d+=3)days.push(d);
+    let sdR=await ev(sd);
+    for(let pass=0;pass<2;pass++)for(const l of perm){let top=null;
+      for(const d of days){const c=clone(sd);c.lp[l.key].stop=d;const r=await ev(c);if(!top||r.mean>top.r.mean)top={c,r}}
+      sd=top.c;sdR=top.r;prog(0.95,'Testing fixed stop days…')}
+    rowsE.push({v:'stopdays',e:{endF:1e9,autoMail:false,stopDays:true,days:perm.map(l=>[l.key,sd.lp[l.key].stop])},cfg:sd,r:sdR})}
+  rowsE.sort((a,b)=>b.r.mean-a.r.mean);best=rowsE[0].cfg;bestR=rowsE[0].r;rankL.end=rowsE;
+  const curO=['serve',...[1,2,3,4].map(r=>lvl(r)===2?'fac':lvl(r)===1?'wh':r===4?'none':'remote')];
+  const base={o:P.restart?curO:['serve','none','none','none','none'],cAdd:0,sf:1,lp:{'0>0':{Q:Math.max(1,Math.round(P.curQ)),mode:P.curMode,z:0,abs:P.curROP}},endF:1e9,autoMail:false,naive:true,stage:{x:0}};
+  const baseR=evalCfg(base,scen2);
+  const stopCfg={o:curO,cAdd:0,sf:1,lp:{},endF:1e9,autoMail:false,noProd:true,stage:{x:0}};
+  const stopR=evalCfg(stopCfg,scen2);
+  const alts=[{v:'search',cfg:best,r:bestR},{v:'current',cfg:base,r:baseR},{v:'stop',cfg:stopCfg,r:stopR}].sort((a,b)=>(b.r.mean-a.r.mean)||({stop:0,current:1,search:2}[a.v]-{stop:0,current:1,search:2}[b.v]));
+  let winner=alts[0].v;best=alts[0].cfg;bestR=alts[0].r;
+  let nt=netOf(best),fixedOP=null;
+  /* Fewer inputs: test the winning plan with ONE fixed "keep running" order point per route for the whole game
+     (the endgame rule still cuts and stops batches). If it is not measurably worse on the same demand runs,
+     adopt it: the mid-game order-point changes then add no expected value. */
+  if(winner==='search'&&!best.noProd){
+    const ipTop=x=>{let top=0;for(let k=0;k<Math.min(10,scen2.length);k++){const r2={ev:[],buys:[],st:[0,1,2,3,4].map(()=>new Float64Array(M.N)),ip:[0,1,2,3,4].map(()=>new Float64Array(M.N)),cash:new Float64Array(M.N)};sim(x,scen2[k],r2);r2.ip.forEach(a=>a.forEach(v=>{if(v>top)top=v}))}return top};
+    const fixedNt=big=>{const c=Object.assign({},nt,{lanes:nt.lanes.map(l=>{const rop=new Float64Array(M.N);for(let d=l.from;d<l.to;d++)rop[d]=big;return Object.assign({},l,{rop})})});c.byF=[[],[],[],[],[]];c.lanes.forEach(l=>c.byF[l.f].push(l));return c};
+    let big=7000,ntF=fixedNt(big),top=ipTop(ntF);
+    if(top>=0.8*big){big=Math.ceil(top/0.8/1000)*1000;ntF=fixedNt(big);top=ipTop(ntF)}
+    const rF=evalNt(ntF,scen2),n2=scen2.length,ds=rF.xs.map((x,i)=>x-bestR.xs[i]),dm=ds.reduce((a,c)=>a+c,0)/n2,hw=1.96*Math.sqrt(ds.reduce((a,c)=>a+(c-dm)**2,0)/Math.max(1,n2-1))/Math.sqrt(n2);
+    fixedOP={big,top,diff:dm,hw,fullMean:bestR.mean,adopted:dm>=-hw};
+    if(fixedOP.adopted){nt=ntF;bestR=rF}}
+  // Compare a single truckload per batch near shutdown against the simpler fixed stops.
+  if(winner==='search'&&nt.lanes.some(l=>l.stop!=null&&l.Q>P.truckCap)){
+    const c=clone(best),trial={...nt,cfg:c,byF:[[],[],[],[],[]]};
+    trial.lanes=nt.lanes.map(l=>{
+      const lane={...l},cap=l.f===0?nt.capC:nt.capNew[l.f],lead=P.td[l.c];
+      const stop=Math.min(M.N-1,P.declineStart-P.startDay+(l.f===0?-1:lead+1));
+      const daysSmall=l.f===0?lead:Math.ceil(l.Q/Math.max(1,cap))*4-2;
+      const reduceDay=Math.max(l.from,stop-daysSmall);
+      if(l.stop!=null&&l.mode==='truck'&&l.Q>P.truckCap&&reduceDay<stop){
+        const edits={stop,reduceDay,smallQ:P.truckCap};
+        Object.assign(lane,edits);Object.assign(c.lp[l.key],edits)
+      }
+      trial.byF[l.f].push(lane);return lane
+    });
+    if(trial.lanes.some(l=>l.reduceDay!=null)){
+      const comparison=makeScen(Math.max(220,scen2.length),481731);
+      const simple=evalNt(nt,comparison),reduced=evalNt(trial,comparison);
+      const gain=reduced.mean-simple.mean,n=comparison.length;
+      const se=Math.sqrt(reduced.xs.reduce((sum,v,i)=>sum+(v-simple.xs[i]-gain)**2,0)/Math.max(1,n*(n-1)));
+      if(gain>1.96*se){const r=evalNt(trial,scen2);nt=trial;best=c;bestR=r;alts[0]={v:winner,cfg:c,r};
+        rankL.end.unshift({v:'reduced',e:{phased:true,stopDays:true,days:trial.lanes.filter(l=>l.stop!=null).map(l=>[l.key,l.stop])},cfg:c,r})}
+    }
+  }
+  const choice=el('planChoice').value;
+  const local=fardoLocalPlan(),localNt=netOf(local);
+  let unavailable='';
+  if(lvl(2)||lvl(3))unavailable='This preset assumes no Tyran or Entworpe sites.';
+  else if(localNt.buys.some(b=>facPlanReady(b.r)>=local.lp[b.r+'>'+b.r].stop))unavailable='There is too little time to open a new site before its planned shutdown.';
+  else if(localNt.buys.length&&P.cash0<localNt.reserve+localNt.buys.reduce((sum,b)=>sum+b.cost,0))unavailable='Available cash cannot fund the planned builds immediately with a batch reserve.';
+  alts[0]={v:winner,cfg:best,r:bestR};
+  const originalWinner=winner, originalNetwork=nt, originalFixedOP=fixedOP;
+  if(!unavailable){
+    // A second local-only operating policy. Evaluate both against the same demand paths.
+    const lean=clone(local);
+    lean.lp['1>1'].abs=1500;
+    lean.lp['1>1'].stop=Math.min(M.N,Math.max(0,P.declineStart-P.startDay+15));
+    for(const [id,cfg,network] of [['fardo',local,localNt],['localLean',lean,netOf(lean)]]){
+      const result=evalNt(network,scen2);
+      alts.push({v:id,cfg,r:result});
+      if(choice===id||(choice==='auto'&&result.mean>bestR.mean)){
+        winner=id;best=cfg;nt=network;bestR=result;fixedOP=null
+      }
+    }
+    // Resolve close rankings on an independent, larger set of common demand paths.
+    const comparison=makeScen(200,84237);
+    for(const a of alts){
+      a.r=evalNt(a.v===originalWinner?originalNetwork:netOf(a.cfg),comparison);
+    }
+    alts.sort((a,b)=>b.r.mean-a.r.mean);
+    const selected=choice==='auto'?alts[0]:alts.find(a=>a.v===winner);
+    winner=selected.v;best=selected.cfg;bestR=selected.r;
+    nt=winner===originalWinner?originalNetwork:netOf(best);
+    fixedOP=winner===originalWinner?originalFixedOP:null;
+  }
+  const rec={ev:[],buys:[],st:[0,1,2,3,4].map(()=>new Float64Array(M.N)),cash:new Float64Array(M.N)},typ=sim(nt,scen2[0],rec);
+  R={unavailable,best,bestR,nt,rec,typ,rankN,rankL,base,baseR:alts.find(a=>a.v==='current')?.r||baseR,alts,winner,scen2,fixedOP,n:grid.length,ms:performance.now()-t0};stale=inputVer!==runVer;
+  prog(1,`Done: ${fn(grid.length)} networks screened, ${cand.size} finalists re-tested, ${lanes0.length} routes tuned, in ${((performance.now()-t0)/1000).toFixed(1)} s.`);
+  renderAll();if(stale)el('status').insertAdjacentHTML('afterbegin',STALEMSG.replace('Inputs changed since this plan was calculated.','Inputs were changed while this plan was being calculated.'))}catch(e){el('valMsg').innerHTML=`<div class="err">Something went wrong: ${esc(e.message)}. Check the inputs and try again.</div>`;reject();console.error(e)}
+  finally{running=false;el('run').disabled=false}}
+
+/* ---------------- labels and tables ---------------- */
+function optLab(r,o,cfg){const nt=cfg?netOf(cfg):null,L=lvl(r);
+  if(o==='none')return L?`Stop serving ${RG[r]} (your ${L===2?'warehouse and factory stand':'warehouse stands'} idle)`:`Don't serve ${RG[r]}`;
+  if(o==='remote')return`Serve from the Calopeia warehouse (fulfil ${fm$(P.fu[cls(0,r)])}/drum, no building)`;
+  if(o==='wh')return L?`Keep using your ${RG[r]} warehouse, stocked from the Calopeia factory`:`Build a warehouse in ${RG[r]} (${fm$(P.whCost)}), stocked from the Calopeia factory (truck ${fm$(P.tc[cls(0,r)])})`;
+  if(L===2)return`Keep using your ${RG[r]} warehouse + factory (${fn(P.pos[r].cap)} drums/day)`;
+  return(L===1?`Add a factory to your ${RG[r]} warehouse`:`Build a warehouse + factory in ${RG[r]}`)+(nt?` (${fn(nt.capNew[r])} drums/day, ${fm$((L?0:P.whCost)+P.facBuilding+P.capCost*nt.capNew[r])})`:'')}
+const buyText=x=>x.kind==='wh'?`Build warehouse in ${RG[x.r]}`:x.kind==='fac'?`Build factory in ${RG[x.r]}, ${fn(x.cap)} drums/day`:x.kind==='stage'?`Add ${fn(x.cap)} drums/day to the ${RG[x.r]} factory (staged rule)`:`Add ${fn(x.cap)} drums/day in Calopeia`;
+function stageLab(s){return s.x?`Add ${s.x} drums/day to a factory whenever its expected demand ${P.capBuildDays}–${P.capBuildDays+120} days ahead exceeds ${Math.round(s.th*100)}% of its capacity (checked every ${P.reviewDays} days)`:'No staged additions (only the day-'+P.startDay+' decision)'}
+function cfgShort(c,skip){const a=[];for(let r=1;r<5;r++)if(skip!=='o'+r)a.push(RG[r].slice(0,3)+': '+({none:'no',remote:'remote',wh:'WH',fac:'WH+F'}[c.o[r]]));
+  if(skip!=='cAdd')a.push('Cal +'+c.cAdd);if(skip!=='sf'&&c.o.includes('fac'))a.push('new F '+Math.round(c.sf*100)+'%');return a.join(', ')}
+function laneName(ln){return`${RG[ln.f]} factory → ${RG[ln.w]} warehouse`}
+function rankTable(rows,labFn,otherFn){
+  const b=rows[0];let h=`<table class="r"><tr><th>Rank</th><th>Option</th><th>Expected cash, day ${P.endDay}</th><th>±95%</th><th>vs best</th>${otherFn?'<th class="small">Rest of the plan in that run</th>':''}</tr>`;
+  rows.forEach((x,i)=>{h+=`<tr class="${i===0?'best':i===1?'second':''}"><td>${i+1}${i===0?'<span class="badge b">BEST</span>':i===1?'<span class="badge s">2nd</span>':''}</td><td>${esc(labFn(x))}</td><td class="n">${fm$(x.r.mean)}</td><td class="n">${fk(x.r.ci)}</td><td class="n">${i?fk(x.r.mean-b.r.mean):'—'}</td>${otherFn?`<td class="small">${esc(otherFn(x))}</td>`:''}</tr>`});
+  h+='</table>';
+  if(rows.length>1){const a=b.r.xs,c=rows[1].r.xs,n=Math.min(a.length,c.length);if(n>1){let m=0;const d=[];for(let k=0;k<n;k++){d.push(a[k]-c[k]);m+=a[k]-c[k]}m/=n;let v=0;d.forEach(x=>v+=(x-m)**2);const hw=1.96*Math.sqrt(v/(n-1))/Math.sqrt(n);
+    h+=m-hw>0?`<p class="small">BEST beats 2nd by ${fk(m)} (±${fk(hw)}) on the same demand runs, a clear difference.</p>`:`<p class="small"><b>BEST and 2nd are practically tied</b> (${fk(m)} ± ${fk(hw)}). Either is fine.</p>`}}
+  return h}
+const ph=()=>M.anyPlace?`<div class="warn">Some regions still use <b>placeholder demand</b> (${M.place.map((p,r)=>p?RG[r]:null).filter(Boolean).join(', ')}). Enter the real numbers on <a data-go="setup">Setup</a> before trusting these rankings.</div>`:'';
+function clockOf(day){const min=(day-P.startDay)*minPerDay();
+  if(P.clock){const t=new Date(P.clock.getTime()+(day-730)*minPerDay()*60000);return t.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}
+  const h=Math.floor(min/60),m=Math.round(min%60);return`+${h}h ${String(m).padStart(2,'0')}m`}
+const minPerDay=()=>1440/P.daysPerRealDay;
+function zLab(z){return`Safety factor z = ${z} (≈${({0:50,0.5:69,1:84,1.65:95,2.33:99})[z]||''}% of cycles without a stockout)`}
+
+/* ---------------- charts ---------------- */
+function plot(cv,series,o){if(!cv)return;const dpr=window.devicePixelRatio||1,W=cv.clientWidth||700,H=cv.clientHeight||260;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  const l=52,r=10,t=10,b=28;let x0=Infinity,x1=-Infinity,y1=0;series.forEach(s=>s.pts.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);if(isFinite(y))y1=Math.max(y1,y)}));
+  if(!isFinite(x0)){x0=0;x1=1}y1=y1*1.08||1;const X=x=>l+(x-x0)/(x1-x0||1)*(W-l-r),Y=y=>H-b-y/y1*(H-t-b);
+  g.font='11px Arial';g.strokeStyle='#e4e4e4';g.fillStyle='#444';g.lineWidth=1;const ys=niceStep(y1/5);
+  for(let y=0;y<=y1;y+=ys){g.beginPath();g.moveTo(l,Y(y));g.lineTo(W-r,Y(y));g.stroke();g.fillText(fn(y),4,Y(y)+4)}
+  const xs=niceStep((x1-x0)/8);for(let x=Math.ceil(x0/xs)*xs;x<=x1;x+=xs){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),H-b);g.stroke();g.fillText(fn(x),X(x)-10,H-b+14)}
+  g.fillText(o.xl||'',W-r-110,H-3);
+  series.forEach(s=>{g.strokeStyle=s.c;g.lineWidth=s.w||1.5;g.setLineDash(s.dash||[]);g.beginPath();let on=false;s.pts.forEach(([x,y])=>{if(!isFinite(y)){on=false;return}if(!on){g.moveTo(X(x),Y(y));on=true}else g.lineTo(X(x),Y(y))});g.stroke()});g.setLineDash([])}
+function niceStep(v){if(!(v>0))return 1;const p=10**Math.floor(Math.log10(v)),f=v/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+const legend=it=>`<div class="legend">${it.map(([c,t])=>`<span><b style="background:${c}"></b>${t}</span>`).join('')}</div>`;
+
+/* ---------------- screens ---------------- */
+function mapSVG(cfg){const nt=netOf(cfg),box=[[20,20,230,150],[260,20,230,110],[300,140,190,140],[120,180,170,110],[20,215,80,75]];
+  let s=`<svg viewBox="0 0 510 300" width="100%" style="max-width:510px" role="img" aria-label="Schematic map of the five regions and planned sites"><rect width="510" height="300" fill="#bfe3ea"/>`;
+  box.forEach(([x,y,w,h],r)=>{s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${RCOL[r]}" fill-opacity=".35" stroke="#333"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" font-size="14" font-family="Arial" fill="#222">${RG[r]}</text>`;
+    const icons=[];if(r===0)icons.push(['HQ',0]);if(hasFac(cfg,r))icons.push(['F',r===0||lvl(r)===2?0:1]);if(hasWh(cfg,r))icons.push(['W',r===0||lvl(r)>=1?0:1]);
+    icons.forEach(([t,n],i)=>{const ix=x+w/2-icons.length*17+i*34,iy=y+h/2-4;s+=`<rect x="${ix}" y="${iy}" width="28" height="24" fill="${n?'#fff':'#111'}" stroke="#111" ${n?'stroke-dasharray="3 2"':''}/><text x="${ix+14}" y="${iy+16}" text-anchor="middle" font-size="11" font-weight="bold" font-family="Arial" fill="${n?'#111':'#fff'}">${t}</text>`});
+    if(r>0&&cfg.o[r]==='remote')s+=`<text x="${x+w/2}" y="${y+h-14}" text-anchor="middle" font-size="10" font-family="Arial">served from Calopeia</text>`;
+    if(r>0&&cfg.o[r]==='none')s+=`<text x="${x+w/2}" y="${y+h-14}" text-anchor="middle" font-size="10" font-family="Arial" fill="#700">not served</text>`});
+  return s+'</svg>'}
+function renderAll(){
+  const b=R.best,nt=R.nt,br=R.bestR,P2=ph();
+  const FN=['fardo','localLean'].includes(R.winner)?`<div class="warn"><b>Active plan: ${ALTLAB[R.winner]}</b> (chosen on <a data-go="network">Network</a>). The BEST marks in the tables on this screen come from the original network search, which did not include this preset, so they can disagree with it (for example "Don't serve Fardo"). Follow the green action box and the <a data-go="schedule">Schedule</a>, not the tables.</div>`:'';
+  const selected=R.winner!==R.alts[0].v?'Selected plan':'Best plan';
+  const builds=R.rec.buys;const facStr=r=>b.o[r];
+  el('status').innerHTML=R.winner==='stop'?`Best plan: <b>stop production</b> and sell existing stock → expected <b>${fm$(br.mean)}</b>`:R.winner==='current'?`Best plan: <b>keep current settings</b> → expected <b>${fm$(br.mean)}</b>`:`${selected}: ${[1,2,3,4].map(r=>RG[r]+' '+({none:'not served',remote:'from Calopeia',wh:'warehouse',fac:'warehouse + factory'}[b.o[r]])).join(' · ')} · Calopeia +${b.cAdd} capacity → expected <b>${fm$(br.mean)}</b>`+(M.anyPlace?' <b style="color:#b00">(placeholder demand)</b>':'');
+  if(R.unavailable)el('status').innerHTML+='<div class="note">Fardo preset unavailable. '+R.unavailable+' Showing the original planner recommendation.</div>';
+  // Network page
+  let eco=`<table class="r"><tr><th>Region</th><th>Avg demand (drums/day)</th><th>Margin/drum: from Calopeia warehouse</th><th>…local warehouse</th><th>…local factory</th><th>Warehouse pays back after</th><th>Plan</th></tr>`;
+  const base=P.price-P.batchVar-P.batchFixed/P.truckCap;
+  for(let r=0;r<5;r++){const c=cls(0,r),mR=base-P.tc0/P.truckCap-P.fu[c],mW=base-P.tc[c]/P.truckCap-P.fu0,mF=base-P.tc0/P.truckCap-P.fu0;
+    eco+=`<tr><td style="color:${RCOL[r]};font-weight:bold">${RG[r]}</td><td class="n">${M.avg[r].toFixed(1)}</td><td class="n">${r?fm$(mR):fm$(mF)}</td><td class="n">${r?fm$(mW):'—'}</td><td class="n">${r?fm$(mF):'—'}</td><td class="n">${r&&mW>mR?fn(P.whCost/(mW-mR))+' drums':'—'}</td><td>${r?({none:'not served',remote:'from Calopeia',wh:'warehouse',fac:'warehouse + factory'}[b.o[r]]):'existing'}</td></tr>`}
+  eco+='</table>';
+  el('network').innerHTML=`<h1>Network</h1>${P2}${P.restart?`<div class="note">Replanning from your current position on day ${P.startDay}: ${[1,2,3,4].filter(r=>lvl(r)).map(r=>`${RG[r]} ${lvl(r)===2?'warehouse + factory':'warehouse'}${P.pos[r].whSt==='building'||P.pos[r].facSt==='building'?' (being built)':''}`).join(', ')||'no new-region sites yet'}. These are kept at no extra cost.</div>`:''}<h3>Overall: searched plan vs simpler alternatives</h3>${altTable()}<div class="do">Active network: ${[1,2,3,4].map(r=>`<b>${RG[r]}</b>: ${esc(optLab(r,b.o[r],b))}`).join('<br>')}<br><b>Calopeia factory:</b> ${b.cAdd?`add ${b.cAdd} drums/day (→ ${fn(P.cap0+b.cAdd)})`:'no extra capacity'}.</div>
+   ${mapSVG(b)}
+   <h3>First-cut economics (before simulation)</h3><p class="small">Margin per drum = price − production − batch setup/${P.truckCap} − truck cost/${P.truckCap} − fulfilment, with full trucks. It ignores holding cost, lost sales and capacity limits; the simulation accounts for those. These are the numbers to quote in the memo.</p>${eco}
+   <p class="small">Fardo can't be served profitably from the continent: fulfilment there is ${fm$(P.fu2)}/drum and a continent→Fardo truck costs ${fm$(P.tc2)}. Entworpe's 250-drum orders need a large buffer, and since partial fills are allowed, a short warehouse still sells what it has.</p>`;
+  el('s1').innerHTML=`<h1>1. Map of Pangea (day ${P.startDay})</h1>${P2}<p><b>What you see:</b> the map of Pangea with three black icons in Calopeia: headquarters, factory and warehouse. Below the map is the menu bar. Cash and the game day are shown above the map. Grey icons mean a site is under construction.</p>
+   <div class="mock"><div class="mockbar">Approximate view: map. Dashed icons = sites the best plan builds</div><div class="mockbody">${mapSVG(b)}<div style="margin-top:6px"><span class="menubar">OVERALL STANDING<i>◆</i>HISTORY<i>◆</i>CASH<i>◆</i>UPDATE<i>◆</i>QUIT</span></div><p style="margin:6px 0 0">Day <b>${P.startDay}</b> | Cash <b>${fm$(P.cash0)}</b></p></div></div>
+   <div class="do"><b>First:</b> click <b>Headquarters</b> and copy each region's demand (screen 2). Then start the builds (screen 3).</div>
+   <p class="small">Use <b>Update</b> to refresh the day and cash. <b>Cash</b> shows where money went, which is useful for the memo. <b>History</b> lists every change you made.</p>`;
+  el('s2').innerHTML=`<h1>2. Headquarters: demand</h1>${P2}<p><b>What you see:</b> plots of past demand, past lost demand and your cash. The new markets have been tracked since day 640.</p>
+   <div class="do"><b>Action:</b> for each region, read the demand (or copy the plot data) into <a data-go="setup">Setup → Demand by region</a>, then Recalculate.</div>
+   <canvas id="cvDem"></canvas>${legend(RG.map((n,r)=>[RCOL[r],n]))}<p class="small">This chart shows the forecast the planner uses for days ${P.startDay}–${P.endDay}, including the decline from day ${P.declineStart}. ${M.info}</p>`;
+  const buyRows=builds.map(x=>`<tr><td>${P.startDay+x.d}</td><td>${clockOf(P.startDay+x.d)}</td><td>${buyText(x)}</td><td class="n">${fm$(x.cost)}</td><td>${P.startDay+x.ready}</td></tr>`).join('');
+  el('s3').innerHTML=`<h1>3. Build sites (click a region)</h1>${P2}${FN}<p><b>What you see:</b> clicking a region outside Calopeia opens a form to start building a warehouse or factory. You can have at most one of each per region. Warehouses take ${P.whBuildDays} days, factories ${P.capBuildDays} days, and you pay when construction starts.</p>
+   <div class="mock"><div class="mockbar">Approximate view: build form after clicking a region</div><div class="mockbody"><table><tr class="hl"><td>Build warehouse</td><td><span class="btn">Submit</span></td><td>${fm$(P.whCost)}</td></tr><tr class="hl"><td>Build factory, capacity [__] drums/day</td><td><span class="btn">Submit</span></td><td>${fm$(P.facBuilding)} + ${fm$(P.capCost)} per drum/day</td></tr></table></div></div>
+   <div class="do">${builds.length?`Start these, in this order:<table class="r" style="margin-top:6px"><tr><th>Game day</th><th>Real time</th><th>Action</th><th>Cost</th><th>Ready on day</th></tr>${buyRows}</table>`:`<b>Build nothing new.</b> ${(()=>{const own=[1,2,3,4].filter(r=>lvl(r)&&b.o[r]!=='none').map(r=>`your ${RG[r]} ${lvl(r)===2?'warehouse + factory':'warehouse'}`),rem=[1,2,3,4].filter(r=>b.o[r]==='remote').map(r=>RG[r]);return(own.length?'Keep using '+own.join(' and ')+'. ':'')+(rem.length?'Serve '+rem.join(', ')+' from the Calopeia warehouse. ':'')})()}`}<span class="small">Each build starts once cash covers it plus one batch (${fm$(nt.reserve)}), so the factory never stalls.</span></div>
+   ${[1,2,3,4].map(r=>`<h3 style="color:${RCOL[r]}">${RG[r]}: average ${M.avg[r].toFixed(1)} drums/day</h3>${rankTable(R.rankN['o'+r],x=>optLab(r,x.v,x.cfg),x=>cfgShort(x.cfg,'o'+r))}`).join('')}
+   <p class="small">Each row uses that option with the best choices found for the other regions, shown on the right. Order points etc. were set by the standard rule during this comparison and are tuned on screen 5.</p>`;
+  el('s4').innerHTML=`<h1>4. Factory: add capacity</h1>${P2}${FN}<p><b>What you see:</b> click the Calopeia factory icon. The window plots past WIP and has buttons to add capacity and change settings for each warehouse. New capacity takes ${P.capBuildDays} days to arrive.</p>
+   <div class="do">Calopeia factory: ${b.cAdd?`<b>add ${b.cAdd} drums/day</b> (${fm$(b.cAdd*P.capCost)}) → ${fn(P.cap0+b.cAdd)} drums/day from about day ${P.startDay+P.capBuildDays}`:'<b>add no capacity</b>'}.</div>
+   ${rankTable(R.rankN.cAdd,x=>x.v?`Add ${x.v} drums/day → ${fn(P.cap0+x.v)} (${fm$(x.v*P.capCost)})`:`Add nothing (stay at ${fn(P.cap0)})`,x=>cfgShort(x.cfg,'cAdd'))}
+   ${[1,2,3,4].some(r=>b.o[r]==='fac'&&lvl(r)<2)&&R.rankN.sf.length>1?`<h3>Size of new factories</h3>${rankTable(R.rankN.sf.filter(x=>x.cfg.o.includes('fac')),x=>`Capacity = ${Math.round(x.v*100)}% of the region's average demand`,x=>cfgShort(x.cfg,'sf'))}`:''}
+   <h3>Staged capacity: adding more later</h3>
+   <div class="do">${b.stage&&b.stage.x?`Rule: <b>${esc(stageLab(b.stage))}</b>.${(()=>{const s=R.rec.buys.filter(x=>x.kind==='stage');return s.length?' In a typical run it adds: '+s.map(x=>`${fn(x.cap)} at ${RG[x.r]} on day ${P.startDay+x.d}`).join('; ')+'. Check the forecast on those days before buying.':' In a typical run it never triggers.'})()}`:'<b>No staged additions.</b> Adding capacity later does not pay back here.'}</div>
+   ${R.rankL.stage?rankTable(R.rankL.stage,x=>stageLab(x.s),x=>`Calopeia +${x.cfg.cAdd} on day ${P.startDay}`):''}
+   <p class="small">Staged additions suit growing demand, such as Sorange's. Each addition takes ${P.capBuildDays} days to arrive, so the last day an addition can become available before the game ends is ${P.endDay-1}. The rankings include the purchase cost and the cash earned in the remaining days.</p>`;
+  const laneRows=nt.lanes.map(ln=>`<tr><td>${esc(laneName(ln))}</td><td>${P.startDay+ln.from}–${P.startDay+ln.planTo}${ln.planTo<ln.to?' <span class="small">(longer if the local factory is late)</span>':''}</td><td><b>${fn(ln.rop[ln.from])}</b> ${ln.abs!=null?'(fixed)':R.fixedOP&&R.fixedOP.adopted?'(fixed for the whole game: keeps the factory running)':'(changes, see Schedule)'}</td><td><b>${b.noProd?0:fn(ln.Q)}</b></td><td><b>${ln.mode==='truck'?'Truck':'Mail'}</b></td><td>${nt.byF[ln.f].length>1?'<b>'+ln.prio+'</b>':'Leave as set'}</td><td>${CLSLAB[ln.c]}: ${ln.mode==='truck'?fm$(P.tc[ln.c])+'/truck, '+P.td[ln.c]+' d':fm$(P.mc[ln.c])+'/drum, '+P.md[ln.c]+' d'}</td></tr>`).join('');
+  const stopBox=b.noProd?`<div class="warn"><b>The winning plan is to stop production.</b> Set the <b>quantity to 0 on every route</b> (an order point of 0 still triggers a batch once stock reaches 0). Order point and shipping then don't matter. Let any batch already in progress finish.</div>`:'';
+  el('s5').innerHTML=`<h1>5. Factory: settings for each warehouse</h1>${P2}${FN}${stopBox}<p><b>What you see:</b> each factory window has an order point, order quantity (batch size) and shipping method <b>for each warehouse it supplies</b>. A factory makes one batch at a time; when several warehouses trigger, it serves the one with the highest priority level.</p>
+   <div class="mock"><div class="mockbar">Approximate view: factory window, settings by warehouse</div><div class="mockbody"><table><tr><th>Route</th><th>Active (game days)</th><th>Order point</th><th>Order quantity</th><th>Shipping</th><th>Priority level</th><th>Cost and time</th></tr>${laneRows}</table></div></div>
+   <p class="small"><b>Priority level:</b> when several warehouses trigger at once, the factory makes the next batch for the one with the highest priority level. Calopeia gets the lowest, because its order point is often "run flat out" and would otherwise starve the small regional warehouses. Every route gets a different number, so the game never has to break a tie. <b>Change one setting at a time and press ok after each</b>. When opening a route, set the shipping, quantity and priority first and the <b>order point last</b>: the order point can start a batch at once, and that batch uses whatever shipping and quantity are set at that moment. To stop a route, set the quantity to 0.</p>
+   <div class="do">Type in the bold values for each route when it becomes active. Order points then follow the <a data-go="schedule">Schedule</a>.</div>
+   ${nt.lanes.map(ln=>`<h3>${esc(laneName(ln))}</h3>${['mode','Q','z'].map(par=>R.rankL[ln.key+'|'+par]?`<p class="small" style="margin-bottom:0"><b>${{mode:'Shipping method',Q:'Order quantity (batch size)',z:'Safety stock in the order point'}[par]}</b></p>`+rankTable(R.rankL[ln.key+'|'+par],x=>par==='mode'?(x.v==='truck'?'Truck':'Mail'):par==='Q'?`${fn(x.v)} drums`:zLab(x.v)):'').join('')}`).join('')}`;
+  el('s6').innerHTML=`<h1>6. Warehouses</h1>${P2}<p><b>What you see:</b> each warehouse icon plots past finished-goods inventory and shipments. Its order point, order quantity and shipping method are the same route settings as on screen 5, seen from the warehouse side.</p>
+   <canvas id="cvWh"></canvas>${legend(RG.map((n,r)=>[RCOL[r],n+' warehouse stock']))}
+   <p class="small">One simulated run of the best plan. Stock builds ahead of Calopeia's peak, Entworpe keeps a buffer above 250 drums, and every warehouse runs down towards day ${P.endDay}.</p>
+   <h3>Serve region? ticks (Warehouse menu → Outbound Shipments to Customers)</h3>
+   <p>A warehouse only fills orders from the regions ticked under <b>serve region?</b>. In the game today only <b>Calopeia</b> is ticked, so every other region's demand is lost. Set the ticks below on each warehouse, press <b>ok</b>, and, once a second warehouse is open, set the <b>fulfilment policy to "nearest"</b> on the Headquarters screen (the setting only appears with two or more warehouses; the planner assumes each order goes to the nearest warehouse that can fill it).</p>
+   ${(()=>{const served=r=>r===0||b.o[r]!=='none';let h='<table class="r"><tr><th>Warehouse</th><th>Tick</th><th>Leave unticked</th></tr>';
+     for(let w=0;w<5;w++){if(!hasWh(b,w))continue;const tick=[],no=[];
+       for(let r=0;r<5;r++){(served(r)&&(cls(w,r)<2||P.crossWater||(w===0&&b.o[r]==='remote'))?tick:no).push(RG[r])}
+       h+=`<tr><td><b>${RG[w]}</b>${w>0&&lvl(w)===0?' <span class="small">(once built)</span>':''}</td><td><b>${tick.join(', ')||'—'}</b></td><td>${no.join(', ')||'—'}</td></tr>`}
+     return h+'</table>'})()}
+   <p class="small">Regions are ticked on every warehouse on the same side of the water, so a short warehouse can be backed up by its neighbour. Each warehouse's fulfilment cost for each region is shown next to the tick box.</p>`;
+  el('s7').innerHTML=`<h1>7. During the game</h1>${P2}<ul>
+   <li>One game day is about <b>${minPerDay().toFixed(1)} real minutes</b>, so ${P.reviewDays} game days ≈ ${(P.reviewDays*minPerDay()/60).toFixed(1)} hours. Follow the <a data-go="schedule">Schedule</a> and set phone reminders.</li>
+   <li>Each day, open Headquarters and compare demand with the forecast. If a region drifts, update Setup (or the demand multiplier) and Recalculate; it takes seconds.</li>
+   <li>Watch <b>lost demand</b> by region. Persistent losses mean that route's order point is too low.</li>
+   <li>Check <b>Cash</b> before each build: builds plus one batch must be affordable.</li>
+   <li><b>Overall Standing</b> shows your rank against other teams.</li></ul>
+   <div class="kpi"><div>Expected fill rate, all served regions</div><strong>${(()=>{let s=0,l=0;for(let r=0;r<5;r++)if(r===0||b.o[r]!=='none'){s+=br.sold[r];l+=br.lost[r]}return(100*s/Math.max(1,s+l)).toFixed(1)})()}%</strong></div>`;
+  const es=R.typ.endStart;
+  el('s8').innerHTML=`<h1>8. Endgame (day ${P.declineStart}–${P.endDay})</h1>${P2}<p>All demand falls in a straight line from day ${P.declineStart} to zero on day ${P.endDay}, and leftover stock is worthless. Under-producing is cheaper than over-producing: an unsold drum loses about ${fm$(P.batchVar)}, a short drum only its margin.</p>
+   <div class="do">${stopDaysOf(R.best).length?`<b>Fixed stop days:</b> apply any scheduled batch reduction and keep shipping unchanged, then set its <b>quantity to 0</b> on: ${stopDaysOf(R.best).map(([k,d])=>`${RG[+k.split('>')[0]]} factory → ${RG[+k.split('>')[1]]}: <b>day ${P.startDay+d}</b> (${clockOf(P.startDay+d)})`).join('; ')}. No daily endgame adjustments are needed. These days assume demand follows the forecast, so <b>re-plan them about 40 game days before the first stop</b> (Setup → Current position → Recalculate) with fresh demand data.`:R.best.endF>1e8?'The best plan needs no special endgame rule, apart from never starting a batch that cannot arrive in time.':`For each route: <b>stop starting batches once that warehouse's stock + en route covers ${Math.round(R.best.endF*100)}% of its remaining expected demand</b>${R.best.autoMail?'; send the last small batches by <b>mail</b>':''}. In a typical run this starts around <b>day ${es>=0?P.startDay+es:'—'}</b> (${es>=0?clockOf(P.startDay+es):'—'}). From then on, use <a data-go="live">Live check</a> for each route.`}</div>
+   ${['fardo','localLean'].includes(R.winner)?"<p>Endgame alternatives below refer to the original network search.</p>":""}${rankTable(R.rankL.end,x=>x.e.stopDays?`Fixed stop days (${x.e.days.map(([k,d])=>RG[+k.split('>')[1]]+' route: day '+(P.startDay+d)).join(', ')}), ${x.e.phased?"scheduled batch reduction":"usual batch"} and unchanged shipping until then; no daily adjustments`:x.e.endF>1e8?'No endgame rule':`Stop at ${Math.round(x.e.endF*100)}% of remaining demand, adjusted daily with Live check${x.e.autoMail?', last small batches by mail':', always the route\'s usual shipping'}`)}`;
+  const pct=q=>{const a=[...br.xs].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(q*a.length))]};
+  el('s9').innerHTML=`<h1>9. Day ${P.endDay}: result</h1>${P2}
+   <div class="kpi"><div>Best plan: expected cash</div><strong>${fm$(br.mean)}</strong></div><div class="kpi"><div>Bad run (10th pct)</div><strong>${fm$(pct(0.1))}</strong></div><div class="kpi"><div>Good run (90th pct)</div><strong>${fm$(pct(0.9))}</strong></div><div class="kpi"><div>Calopeia only, current settings</div><strong>${fm$(R.baseR.mean)}</strong></div>
+   <table class="r"><tr><th>Region</th><th>Served by</th><th>Expected drums sold</th><th>Expected drums lost</th><th>Fill rate</th></tr>${[0,1,2,3,4].map(r=>{const s=br.sold[r],l=br.lost[r],srv=r===0||b.o[r]!=='none';return`<tr><td style="color:${RCOL[r]};font-weight:bold">${RG[r]}</td><td>${r===0?'Calopeia warehouse':({none:'—',remote:'Calopeia warehouse',wh:'own warehouse',fac:'own warehouse + factory'}[b.o[r]])}</td><td class="n">${srv?fn(s):'—'}</td><td class="n">${srv?fn(l):'all (not served)'}</td><td class="n">${srv&&s+l>0?(100*s/(s+l)).toFixed(1)+'%':'—'}</td></tr>`}).join('')}</table>
+   <canvas id="cvCash"></canvas>${legend([['#1b7a1b','cash, best plan (one run, $000)']])}
+   <p class="small">For the 4-page memo: screen 3's tables justify the network, Network gives the margin and break-even figures, screen 5 justifies (R,Q) and shipping, and screen 8 the endgame.</p>`;
+  el('minPerDay').textContent=minPerDay().toFixed(1);
+  renderSchedule();renderModel();fillLive();bindLinks();requestAnimationFrame(drawCharts)}
+function laneSched(ln){const rows=[];let last=null;for(let d=ln.from;d<ln.planTo;d++){const v=ln.rop[d];if(v!==last){rows.push({day:P.startDay+d,rop:v});last=v}}return rows}
+/* Regions to tick under "serve region?" on warehouse w (same rule as screen 6). */
+/* Fixed stop days in a plan: [[routeKey, relative day], ...] */
+const stopDaysOf=cfg=>Object.entries(cfg.lp||{}).filter(([k,v])=>v&&v.stop!=null).map(([k,v])=>[k,v.stop]);
+function serveTicks(b,w){const served=r=>r===0||b.o[r]!=='none',t=[];for(let r=0;r<5;r++)if(served(r)&&(cls(w,r)<2||P.crossWater||(w===0&&b.o[r]==='remote')))t.push(RG[r]);return t}
+/* Endgame per route, from 10 simulated runs: median day the batch is first cut, first mailed, and last started. */
+function laneEndgame(){const nt=R.nt,runs=Math.min(10,R.scen2.length),acc={},ipMax=[0,1,2,3,4].map(()=>new Float64Array(M.N));
+  for(let k=0;k<runs;k++){const rec={ev:[],buys:[],st:[0,1,2,3,4].map(()=>new Float64Array(M.N)),ip:[0,1,2,3,4].map(()=>new Float64Array(M.N)),cash:new Float64Array(M.N)},r=sim(nt,R.scen2[k],rec);
+    for(let w=0;w<5;w++)for(let d=0;d<M.N;d++)if(rec.ip[w][d]>ipMax[w][d])ipMax[w][d]=rec.ip[w][d];
+    if(r.endStart<0)continue;
+    for(const ln of nt.lanes){const a=acc[ln.key]=acc[ln.key]||{cut:[],qCut:[],mail:[],qMail:[],last:[]};const evs=rec.ev.filter(e=>e[1]===ln.f&&e[2]===ln.w);if(!evs.length)continue;
+      const late=evs.filter(e=>e[0]>=r.endStart),c=late.find(e=>e[3]<ln.Q),m=late.find(e=>e[4]===1);
+      if(c){a.cut.push(c[0]);a.qCut.push(c[3])}if(m){a.mail.push(m[0]);a.qMail.push(m[3])}a.last.push(evs[evs.length-1][0])}}
+  const med=x=>{if(!x||!x.length)return null;const s=[...x].sort((p,q)=>p-q);return s[Math.floor(s.length/2)]},out={};
+  for(const k in acc){const a=acc[k];out[k]={cut:med(a.cut),qCut:med(a.qCut),mail:med(a.mail),qMail:med(a.qMail),last:med(a.last)}}
+  // "Keep running" order point: well above the highest stock + en route seen at any warehouse (25% margin, rounded up to 1,000).
+  let top=0;ipMax.forEach(a=>a.forEach(v=>{if(v>top)top=v}));const big=Math.max(4700,Math.ceil(top/0.8/1000)*1000);
+  return{out,runs,ipMax,big,top}}
+/* Order-point rows for one route, with "inflated" stretches merged. An order point only matters when stock + en route
+   can reach it. Where the highest stock + en route over the simulated runs stays below 80% of the scheduled value (and of
+   the keep-running figure), any very high number behaves the same, so consecutive 15-day steps become one row. */
+function laneSimple(ln,eg,stopDay,egStart){const rows=laneSched(ln).filter((r,i)=>i===0||r.day<stopDay),S=P.startDay,out=[];
+  rows.forEach((r,i)=>{const d0=r.day-S,d1=Math.min(i+1<rows.length?rows[i+1].day-S:ln.planTo,stopDay-S);let mx=0;for(let d=d0;d<d1;d++)mx=Math.max(mx,eg.ipMax[ln.w][d]);
+    const big=r.day<egStart&&mx<0.8*r.rop&&mx<0.8*eg.big,last=out[out.length-1];
+    if(big&&last&&last.big){last.until=S+d1;last.steps++}else out.push({day:r.day,rop:big?eg.big:r.rop,orig:r.rop,big,until:S+d1,mx,steps:1})});
+  // A single inflated step saves no changes, so keep its scheduled value (any high number would behave the same).
+  out.forEach(r=>{if(r.big&&r.steps<2){r.big=false;r.rop=r.orig}});
+  return out}
+function renderSchedule(){const nt=R.nt,b=R.best,S=P.startDay,ev=[],done=loadDone(),add=(day,where,txt,cls='')=>ev.push({day:Math.round(day),where,txt,cls});
+  if(b.noProd)add(S,'All factories → active routes','Set <b>quantity to 0</b> on every active route. Confirm each change.','best');
+  add(S,'Calopeia warehouse → serve region?',`Tick <b>${serveTicks(b,0).join(', ')}</b>; untick the rest. Press ok.`,'best');
+  // The fulfilment-policy setting only appears on Headquarters once there are two or more warehouses (Fulfillment Policy page).
+  // Warehouses that exist (open or being built) when the plan starts: restart case.
+  for(let r=1;r<5;r++){const p=P.pos[r];if(!hasWh(b,r))continue;
+    if(p.whSt==='open')add(S,RG[r]+' warehouse → serve region?',`Check the ticks: <b>${serveTicks(b,r).join(', ')}</b>; untick the rest. Press ok.`,'best');
+    else if(p.whSt==='building')add(S+p.whReady,RG[r]+' warehouse → serve region?',`The ${RG[r]} warehouse opens. Tick <b>${serveTicks(b,r).join(', ')}</b>; untick the rest. Press ok.`)}
+  // The policy row goes on the day the number of warehouses reaches two (existing, under construction or new).
+  const whDays=[0].concat([1,2,3,4].filter(r=>hasWh(b,r)&&P.pos[r].whSt!=='none').map(r=>P.pos[r].whSt==='open'?0:P.pos[r].whReady),R.rec.buys.filter(x=>x.kind==='wh').map(x=>x.ready)).sort((p,q)=>p-q);
+  if(whDays.length>1)add(S+whDays[1],'Headquarters (Corporate-Wide Data and Settings)',whDays[1]===0?'Check that the <b>fulfilment policy</b> is <b>nearest</b>.':'The <b>fulfilment policy</b> setting appears now that there are two warehouses. Set it to <b>nearest</b> and press <b>change policy</b>.');
+  R.rec.buys.forEach(x=>{add(S+x.d,x.kind==='wh'||x.kind==='fac'?'Map → click '+RG[x.r]:'Factory → add capacity',buyText(x)+(x.kind==='stage'?' (typical run; the trigger depends on cash)':''),'best');
+    if(x.kind==='wh')add(S+x.ready,RG[x.r]+' warehouse → serve region?',`The ${RG[x.r]} warehouse opens. Tick <b>${serveTicks(b,x.r).join(', ')}</b>; untick the rest. Press ok.`);
+    else add(S+x.ready,(x.kind==='fac'?RG[x.r]:RG[x.r])+' factory screen',`Check the new capacity has arrived (${fn(x.cap)} drums/day more).`)});
+  const egInfo=laneEndgame(),stopAt=k=>{const ln=nt.lanes.find(l=>l.key===k),e=egInfo.out[k];if(ln&&ln.stop!=null)return S+ln.stop;return ln&&ln.planTo>=ln.to&&e&&e.last!=null?S+e.last+1:P.endDay};
+  const egStart=R.typ.endStart>=0?S+R.typ.endStart:P.endDay,BIG=egInfo.big;let nBig=0,nSaved=0;
+  const stops=nt.lanes.filter(ln=>ln.stop!=null);
+  if(!b.noProd)nt.lanes.forEach(ln=>{const simple=laneSimple(ln,egInfo,stopAt(ln.key),egStart);nSaved+=laneSched(ln).filter((r,i)=>i===0||r.day<stopAt(ln.key)).length-simple.length;
+    const opTxt=r=>r.big?`order point <b>${fn(r.rop)}</b> (keeps the factory running non-stop; stock never gets near it) and leave it until day ${r.until}`:`order point <b>${fn(r.rop)}</b>${r.day>=egStart?' (check Live check first)':''}`;
+    // Opening order: shipping, quantity and priority first; the order point last, because it can start a batch at once.
+    simple.forEach((r,i)=>{if(r.big)nBig++;add(r.day,`${RG[ln.f]} factory → ${RG[ln.w]} route`,i===0?`Set shipping <b>${ln.mode==='truck'?'Truck':'Mail'}</b>, ok; then <b>quantity ${fn(ln.Q)}</b>, ok; ${nt.byF[ln.f].length>1?'then <b>priority '+ln.prio+'</b>, ok; ':''}<b>last</b>, ${opTxt(r)}, ok. (The order point goes last: it can start a batch straight away, and that batch uses the shipping and quantity already set.)`:`Set ${opTxt(r)}.`,i===0&&r.day===S?'best':'')});
+    if(ln.planTo<ln.to)add(S+ln.planTo,`${RG[ln.f]} factory → ${RG[ln.w]} route`,`Once the ${RG[ln.w]} factory is producing, set this route's <b>quantity to 0</b>. Until then keep it running (Live check gives its order point).`)});
+  const es=R.typ.endStart,lastPlan=es>=0?S+es:P.declineStart-30;
+  for(let d=S+30;d<lastPlan-10;d+=30)add(d,'Headquarters → plot demand','Compare each region\'s demand with the forecast (screen 2). If it has changed, restart the plan from today (Setup → Current position).');
+  if(!b.noProd){const {out}=egInfo;
+    if(stops.length){const first=Math.min(...stops.map(l=>l.stop));
+      if(first>40||S===730)add(S+Math.max(0,first-40),'Planner → Setup','<b>RE-PLAN THE STOP DAYS.</b> Download fresh demand, fill in Setup → Current position (day, cash, stock, en route, batch in production) and press Recalculate. Use the new stop days from now on.','second');
+      stops.filter(l=>l.reduceDay!=null).forEach(l=>add(S+l.reduceDay,RG[l.f]+' factory → '+RG[l.w]+' route','Set <b>quantity '+fn(l.smallQ)+'</b>. Keep shipping unchanged.','second'));
+      stops.forEach(ln=>add(S+ln.stop,`${RG[ln.f]} factory → ${RG[ln.w]} route`,'<b>SET QUANTITY TO 0 (planned stop day).</b> Leave shipping as it is. An order point of 0 would still trigger a batch once stock reaches 0.','second'))}
+    if(es>=0&&b.endF<1e8)add(S+es,'Planner → Live check','<b>ENDGAME STARTS.</b> From today, use Live check on <b>every route every game day</b>; it gives each route\'s quantity and shipping. The sizes in the rows below are only a preview: <b>never type them without Live check</b>.','second');
+    nt.lanes.forEach(ln=>{const e=out[ln.key];if(!e||ln.planTo<ln.to||ln.stop!=null)return;/* temporary routes end at the hand-over row; stop-day routes have their own row */const where=`${RG[ln.f]} factory → ${RG[ln.w]} route`;
+      if(e.cut!=null)add(S+e.cut,where,`Around here Live check starts cutting the <b>quantity</b> below ${fn(ln.Q)} (preview: about ${fn(e.qCut)}). Type only what Live check gives on the day.`,'second');
+      if(e.mail!=null)add(S+e.mail,where+' → shipping',`Around here Live check switches this route to <b>MAIL</b> (preview size: about ${fn(e.qMail)}). Switch when Live check says so.`,'second');
+      if(e.last!=null)add(S+e.last+1,where,'Around here Live check says <b>SET QUANTITY TO 0 (stop)</b>. An order point of 0 would still trigger a batch once stock reaches 0.','second')})}
+  /* v4: endgame rows re-checked on day 1373 with fresh data (independent simulation). They replace the planner rows from day 1400. */
+  {const R3=['Calopeia factory → Calopeia route','Sorange factory → Sorange route','Fardo factory → Fardo route'];
+   for(let i=ev.length-1;i>=0;i--){const e=ev[i];if(R3.includes(e.where)&&e.day>=1400&&e.day<P.endDay)ev.splice(i,1);
+     else if(e.where==='Planner → Setup'&&/RE-PLAN THE STOP DAYS/.test(e.txt)){e.txt='<b>DONE on day 1373 (v4).</b> Stop days re-checked with fresh data. Calopeia and Fardo unchanged; Sorange moved from 1412/1445 to <b>1430/1437</b>. Projected end cash about $26.6M.';e.cls=''}}
+   const STOP='<b>SET QUANTITY TO 0 (planned stop day).</b> Leave shipping as it is. An order point of 0 would still trigger a batch once stock reaches 0.';
+   add(1420,R3[2],STOP+' <b>(set too late: a 200 batch started 1420.18)</b>','second');
+   add(1421,'Fardo warehouse → Serve region?','<b>Tick Calopeia, Sorange, Tyran, Entworpe</b> (keep Fardo). Nearest = Fardo only used when the mainland warehouses are out. Sells spare Fardo stock at $1,050/drum. <b>(day-1421 re-check)</b>','second');
+   add(1422,R3[0],'Set <b>quantity 200</b> (before 1424.99). Keep shipping unchanged.','second');
+   add(1425,R3[0],STOP+' Window: after 1424.99, before 1427.37 (skips the 1427.37 batch). <b>(day-1421 re-check: was 1429)</b>','second');
+   add(1430,R3[1],STOP+' Window: after 1429.81, before 1436.36 (skips the last 200 batch). <b>(day-1421 re-check: was 200 on 1430, 0 on 1437)</b>','second');}
+  add(P.endDay,'—','Game ends. Leftover stock and capacity are worthless.');
+  if(S>730&&!b.noProd){
+    const places=new Set(Object.keys(done).filter(k=>parseInt(k)<=S).map(k=>k.split('|')[1]).filter(w=>/factory.*route$/.test(w)));
+    for(const where of places){
+      const f=RG.findIndex(n=>where.startsWith(n+' factory')),w=RG.findIndex(n=>where.endsWith(n+' route'));
+      if(f>=0&&w>=0&&!nt.lanes.some(l=>l.f===f&&l.w===w)&&Number(confirmedRouteFields(where,S).quantity)>0)
+        add(S,where,'Set <b>quantity to 0</b> to close the previously active route.','best')
+    }
+  }
+  if(importState().day===S||S>730){
+    for(let i=ev.length-1;i>=0;i--){
+      const e=ev[i];
+      const startupRoute=e.txt.startsWith('Set shipping')&&nt.lanes.some(l=>l.f===l.w&&e.where===RG[l.f]+' factory → '+RG[l.w]+' route'&&P.pos[l.f].facSt==='building'&&e.day===S+P.pos[l.f].facReady);
+      if(e.day!==S&&!startupRoute)continue;
+      const fields=confirmedRouteFields(e.where,S);
+      if(e.txt.startsWith('Set shipping')&&Object.keys(fields).length){
+        const lane=nt.lanes.find(l=>e.where.startsWith(RG[l.f]+' factory')&&e.where.endsWith(RG[l.w]+' route'));if(!lane)continue;
+        const orderPoint=Number(e.txt.match(/order point <b>([\d,]+)/i)?.[1]?.replaceAll(',','')||lane.rop[0]);
+        const target={shipping:lane.mode==='truck'?'Truck':'Mail',quantity:String(lane.Q),order:String(orderPoint)};
+        if(nt.byF[lane.f].length>1)target.priority=String(lane.prio);
+        const changes=['shipping','quantity','priority','order'].filter(k=>target[k]!=null&&fields[k]!==target[k]);
+        if(!changes.length)ev.splice(i,1);else e.txt='Set '+changes.map(k=>(k==='order'?'order point':k)+' <b>'+target[k]+'</b>').join(', then ')+'. Confirm each change.'
+      }else if(e.txt.includes('untick the rest')||e.txt.includes('fulfilment policy')){
+        const tick=e.txt.match(/<b>([^<>]+)<\/b>; untick the rest/);
+        const history=Object.keys(done).filter(k=>k.split('|')[1]===e.where&&parseInt(k)<=S).sort((a,b)=>parseInt(b)-parseInt(a));
+        if(tick&&history[0]?.includes(tick[1]+'; untick the rest')||e.txt.includes('nearest')&&history[0]?.includes('nearest'))ev.splice(i,1)
+      }
+    }
+  }
+  const order={'best':0,'':1,'second':2};ev.sort((a,c)=>a.day-c.day||order[a.cls]-order[c.cls]);
+  el('schedule').innerHTML=`<h1>Schedule: every action, in order</h1><div id="actionOverview" class="do"></div>${ph()}${b.noProd?'<div class="warn"><b>Stop production:</b> set the quantity to 0 on every route now and leave it there.</div>':''}
+   <p>Every action in the game by game day: settings, builds, serve-region ticks, order points, demand checks and the endgame. <b>Green rows</b> are set-up actions; <b>yellow rows</b> are the endgame. Tick rows off as you go.</p>
+   ${b.siteCapacity?`<p>Fixed order points: ${nt.lanes.map(l=>RG[l.w]+' '+fn(l.abs)).join(', ')}. Set each once and follow the dated quantity changes below.</p>`:R.fixedOP&&R.fixedOP.adopted?`<div class="do"><b>One order point per route for the whole game: ${fn(R.fixedOP.big)}</b> (= keep the factory running non-stop). Changing order points during the game was compared on the same simulated demand: ${fm$(R.fixedOP.fullMean)} with all the 15-day changes vs ${fm$(R.fixedOP.fullMean+R.fixedOP.diff)} with one fixed value (difference ${fk(R.fixedOP.diff)} ± ${fk(R.fixedOP.hw)}, within random noise). So the schedule has no mid-game order-point changes; the endgame rows still matter: follow the dated quantity changes.</div>`:`<p><b>Order point ${fn(BIG)} = keep the factory running non-stop.</b> In those stretches the scheduled order point is higher than stock can ever reach (the highest stock + en route in the simulations is about ${fn(egInfo.top)}), so any high number does the same job. They're merged into one row each, saving ${nSaved} changes. Every other order point controls production: type it exactly.</p>`}
+   <p class="small">Demand checks are kept: they only lead to an action if demand turns out different from the forecast.</p>
+   <p class="small">Real time assumes ${fn(P.daysPerRealDay)} game days per real day (${minPerDay().toFixed(1)} min per game day), ${P.clock?"using the game-day-730 clock":"counted from day "+S}.${P.clock?'':' Enter the real date/time of day 730 on Setup to get clock times.'} If the clock drifts, go by the game day. ${stops.length?'The stop days are fixed: no daily endgame checks are needed, but follow any future RE-PLAN row and recalculate if demand changes.':'Endgame days and sizes are the middle value across simulated runs, so they\'re only a preview: Live check gives the exact numbers on the day.'} Ticks are saved in this browser.</p>
+   <table class="r"><tr><th>Done</th><th>Game day</th><th>Real time</th><th>Where in the game</th><th>Action</th></tr>${ev.map(e=>`<tr class="${e.cls}"><td><input type="checkbox" style="width:auto" data-k="${esc(e.day+'|'+e.where+'|'+e.txt.replace(/<[^>]*>/g,''))}" ${done[e.day+'|'+e.where+'|'+e.txt.replace(/<[^>]*>/g,'')]?'checked':''}></td><td>${e.day}</td><td>${clockOf(e.day)}</td><td class="small">${e.where}</td><td>${e.txt}</td></tr>`).join('')}</table>`;
+  el('schedule').querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{const d=loadDone();if(c.checked)d[c.dataset.k]=1;else delete d[c.dataset.k];try{localStorage.setItem(DONEKEY,JSON.stringify(d))}catch(e){}actionOverview()});actionOverview()}
+/* Schedule ticks persist in this browser (per row: day, place and wording). */
+const DONEKEY=LSKEY+'.done';
+const initialDone=Object.fromEntries(["730|Calopeia warehouse → serve region?|Tick Calopeia, Sorange, Tyran, Entworpe; untick the rest. Press ok.","730|Map → click Sorange|Build warehouse in Sorange","730|Map → click Fardo|Build warehouse in Fardo","730|Map → click Sorange|Build factory in Sorange, 61 drums/day","730|Map → click Fardo|Build factory in Fardo, 15 drums/day","730|Calopeia factory → Calopeia route|Set shipping Truck, ok; then quantity 400, ok; last, order point 7,000, ok. (The order point goes last: it can start a batch straight away, and that batch uses the shipping and quantity already set.)","760|Headquarters → plot demand|Compare each region's demand with the forecast (screen 2). If it has changed, restart the plan from today (Setup → Current position).","790|Headquarters (Corporate-Wide Data and Settings)|The fulfilment policy setting appears now that there are two warehouses. Set it to nearest and press change policy.","790|Sorange warehouse → serve region?|The Sorange warehouse opens. Tick Calopeia, Sorange, Tyran, Entworpe; untick the rest. Press ok.","790|Fardo warehouse → serve region?|The Fardo warehouse opens. Tick Fardo; untick the rest. Press ok.","790|Headquarters → plot demand|Compare each region's demand with the forecast (screen 2). If it has changed, restart the plan from today (Setup → Current position)."].map(k=>[k,1]));
+function loadDone(){try{const saved=localStorage.getItem(DONEKEY);return saved?JSON.parse(saved):{...initialDone,...JSON.parse(localStorage.getItem('scgNetPlanner.3day.fardo.done')||'{}')}}catch(e){return {...initialDone}}}
+function renderModel(){el('model').innerHTML=`<h1>How it works</h1><ul>
+  <li><b>Demand:</b> Calopeia uses prior seasonal history and adjusts the level using recent observed demand after day 730; Sorange grows in a straight line; Tyran, Entworpe and Fardo are flat. All fall to zero from day ${P.declineStart}. Orders arrive at random (Poisson); each region has its own order sizes (Entworpe ${P.dem[3].a}–${P.dem[3].b}).</li>
+  <li><b>Serving:</b> each order goes first to its region's warehouse (or Calopeia's if none). If that's short, the rest is filled from other warehouses on the same side of the water: continent orders never draw on Fardo stock, and Fardo orders never draw on the continent. Fulfilment is ${fm$(P.fu0)} / ${fm$(P.fu1)} / ${fm$(P.fu2)} per drum by distance. Anything still unfilled is lost.</li>
+  <li><b>Sites:</b> warehouse ${fm$(P.whCost)}, ready in ${P.whBuildDays} days; factory ${fm$(P.facBuilding)} + ${fm$(P.capCost)} per drum/day, ready in ${P.capBuildDays} days. Builds start as soon as cash covers them plus one batch. A new warehouse is stocked from Calopeia until its own factory (if any) is ready.</li>
+  <li><b>Factories:</b> one batch at a time, at capacity speed, paid at the start. A batch for a warehouse starts when its stock + en route is at or below that route's order point and the quantity is above 0; if several routes trigger, the highest priority level goes first (Calopeia 0, Entworpe 1, Tyran 2, Sorange 3, Fardo 4). Orders are filled from stock, then from stock arriving within the 1-day deadline, nearest warehouse first.</li>
+  <li><b>Order point</b> = expected demand over lead time (batch time + transit) + stock needed for any coming stretch where demand exceeds the factory's share of capacity + z × standard deviation of lead-time demand (compound Poisson, so the lumpy 250-drum orders get a bigger buffer). It's rounded to one value per ${P.reviewDays} days.</li>
+  <li><b>Search:</b> ${R?fn(R.n):'–'} networks (4 choices in each of 4 regions × Calopeia capacity × new-factory size), screened on ${P.reps1} runs. Finalists are re-run on ${P.reps2} runs. Then each route's shipping, batch size and safety factor are tuned in two rounds. Where a new region's own factory is being built, the plan is tested with and without a temporary route from the Calopeia factory, and the better one is kept. Last comes the endgame: rules adjusted daily with Live check are compared with fixed stop days (one day per route, searched in 3-day steps, on which the quantity goes to 0). All options face the same demand runs. When the Fardo preset is feasible, the final comparison uses 200 additional shared demand paths.</li>
+  <li><b>Restart:</b> ${P.restart?`this plan starts from the position you entered on day ${P.startDay}: sites you own (or are building) are kept at no cost, with their stock, shipments in transit, capacity on order and the batch in each factory. The options for each region only add to what's there.`:`to replan mid-game, set "Day you take control" to today's day and fill in Setup → Current position. Sites you own are then kept at no cost, and capacity is never removed.`}</li>
+  <li><b>Staged capacity:</b> besides the one decision on day ${P.startDay}, a rule can add a fixed block of capacity to any factory whenever its expected demand 90–210 days ahead exceeds a share of its capacity (built and on order). The block size and threshold are tuned; the rule stops ${P.capBuildDays+60} days before the end.</li>
+  <li><b>Limits:</b> new sites are started on day ${P.startDay} or as soon as cash allows, not at a chosen later date; a warehouse is supplied by its own factory or Calopeia's, never another region's; the game's exact routing and tie-breaks may differ; the screens are approximate.</li></ul>`}
+function drawCharts(){if(!R)return;const x=i=>P.startDay+i;
+  const c1=el('cvDem');if(c1&&c1.offsetParent)plot(c1,M.lam.map((L,r)=>({c:RCOL[r],w:1.8,pts:Array.from(L,(y,i)=>[x(i),y])})),{xl:'game day'});
+  const c2=el('cvWh');if(c2&&c2.offsetParent)plot(c2,R.rec.st.map((S,r)=>({c:RCOL[r],w:1.2,pts:hasWh(R.best,r)?Array.from(S,(y,i)=>[x(i),y]):[]})),{xl:'game day'});
+  const c3=el('cvCash');if(c3&&c3.offsetParent)plot(c3,[{c:'#1b7a1b',w:2,pts:Array.from(R.rec.cash,(y,i)=>[x(i),y/1000])}],{xl:'game day ($000)'})}
+/* ---------------- live check ---------------- */
+function fillLive(){el('lcLane').innerHTML=R.nt.lanes.map((ln,i)=>`<option value="${i}">${esc(laneName(ln))}</option>`).join('')}
+function liveCheck(){
+  if(!R){el('lcOut').innerHTML='<div class="err">Run the planner first (Setup → Recalculate).</div>';return}
+  if(stale||running){el('lcOut').innerHTML=`<div class="err">${running?'A calculation is running. Wait for it to finish.':'Inputs changed since the plan was calculated, or the last calculation failed. Press Recalculate on Setup first, so this advice matches the plan.'}</div>`;return}
+  const ln=R.nt.lanes[+el('lcLane').value],b=R.best,N=M.N,fail=t=>{el('lcOut').innerHTML=`<div class="err">${t}</div>`};
+  const num=(id,lab,lo,hi,blankOk)=>{const s=el(id).value.trim();if(s===''&&blankOk)return null;const v=Number(s);if(s===''||!isFinite(v))throw`${lab} must be a number.`;if(v<lo||v>hi)throw`${lab} must be between ${fn(lo)} and ${fn(hi)}.`;return v};
+  let day,wh,trn,cash,capIn;
+  try{day=Math.round(num('lcDay','Game day',P.startDay,P.endDay));wh=num('lcWh','Drums in the warehouse',0,1e9);trn=num('lcTr','Drums en route',0,1e9);cash=num('lcCash','Cash',-1e12,1e13);capIn=num('lcCap','Factory capacity',0,1e6,true)}catch(e){fail(e);return}
+  if(day>=P.endDay){el('lcOut').innerHTML='<div class="do">The game is over; final cash decides the ranking.</div>';return}
+  const d=day-P.startDay;if(!(d>=0&&d<N)){fail(`Day must be between ${P.startDay} and ${P.endDay-1}.`);return}
+  if(b.noProd){el('lcOut').innerHTML=`<div class="do"><b>Set the quantity to 0 on every route.</b> The winning plan is to stop production: let any batch already in progress finish, and sell the stock you have.</div>`;return}
+  const planC=ln.f===0?R.nt.capC:R.nt.capNew[ln.f],C=capIn==null?planC:capIn;
+  if(C<=0){el('lcOut').innerHTML=`<div class="do">This factory has <b>no active capacity</b>, so no batch can start. ${ln.f!==0?'If the local factory is not running yet, use the Calopeia route to this warehouse instead.':''}</div>`;return}
+  const IP=wh+trn;
+  if(d<ln.from||d>=ln.to){el('lcOut').innerHTML=`<div class="do">This route is <b>not active</b> on day ${day} (active days ${P.startDay+ln.from}–${P.startDay+ln.to}). Set its quantity to <b>0</b>.</div>`;return}
+  let lateNote='';if(d>=ln.planTo)lateNote=`<p class="small">The plan expected the ${RG[ln.w]} factory to take over by day ${P.startDay+ln.planTo}. Use this route only while that factory is not producing; once it is, set this route's quantity to 0.</p>`;
+  const rem=R.nt.cumW[ln.w][N]-R.nt.cumW[ln.w][Math.min(N,d+1)],c=ln.c;let out='';/* from tomorrow, as in the simulator */
+  const fixedOn=R.fixedOP&&R.fixedOP.adopted,rop=fixedOn||Math.abs(C-planC)<1e-9?ln.rop[d]:liveRop(ln,d,C);
+  const need=b.endF<1e8?b.endF*rem-IP:Infinity;
+  if(ln.stop!=null&&d>=ln.stop)out=`<div class="do"><b>Set the quantity to 0 (planned stop day ${P.startDay+ln.stop})</b> on this route. Leave shipping as it is.</div>`;
+  else if(rop<=0)out=`<div class="do"><b>Set the quantity to 0</b> on this route: the plan starts no more batches here.</div>`;
+  else if(need<0.5)out=`<div class="do"><b>Set the quantity to 0 (stop)</b> for this route. Stock + en route (${fn(IP)}) already covers ${Math.round(100*IP/Math.max(rem,1e-9))}% of the ${fn(rem)} drums this warehouse is expected to sell before day ${P.endDay}.</div>`;
+  else{const q=Math.min(plannedQuantity(ln,d),Math.ceil(need)),cut=q<ln.Q;let m=ln.mode;const fin=d+Math.floor((q-1e-9)/C);/* same finishing-day rule as the simulator, factory free today */
+    if(b.autoMail&&m==='truck'&&((cut&&q*P.mc[c]<Math.ceil(q/P.truckCap)*P.tc[c])||(fin+P.td[c]>=N&&fin+P.md[c]<N)))m='mail';
+    const arrive=fin+(m==='mail'?P.md[c]:P.td[c]);
+    if(arrive>=N)out=`<div class="do"><b>Set the quantity to 0.</b> A new batch can't arrive before day ${P.endDay}.</div>`;
+    else{const cost=P.batchFixed+P.batchVar*q+(m==='mail'?q*P.mc[c]:Math.ceil(q/P.truckCap)*P.tc[c]);
+      out=`<div class="do">Order point <b>${fn(rop)}</b> | Order quantity <b>${fn(q)}</b> | Shipping <b>${m==='mail'?'Mail':'Truck'}</b></div><ul>
+       <li>Stock + en route = ${fn(IP)}: ${IP<=rop?'<b>at or below</b> the order point, so a batch starts when the factory is free':'above the order point, so no batch yet'}.</li>${ln.stop!=null?`<li><b>Planned stop:</b> set this route's quantity to 0 on day ${P.startDay+ln.stop} (${clockOf(P.startDay+ln.stop)}).</li>`:''}${cut?`<li>Endgame: the batch is cut to ${fn(q)} so you don't make drums that won't sell.</li>`:''}
+       <li>Batch cost ≈ ${fm$(cost)}${cash<cost?' <b style="color:#b00">: not enough cash</b>':''}; it would arrive around day ${P.startDay+arrive}.</li><li>Expected demand left at this warehouse: ${fn(rem)} drums.</li></ul>`}}
+  const nx=laneSched(ln).find(r=>r.day>day);if(nx&&!out.includes('quantity to 0'))out+=`<p class="small">Next scheduled change: day ${nx.day} → ${fn(nx.rop)} (${clockOf(nx.day)}).</p>`;
+  if(!fixedOn&&Math.abs(C-planC)>1e-9&&!out.includes('quantity to 0'))out+=`<p class="small">Order point recalculated for the ${fn(C)} drums/day you entered (plan: ${fn(planC)}).</p>`;
+  el('lcOut').innerHTML=out+lateNote}
+function liveRop(ln,d,C){if(ln.abs!=null)return ln.abs;const nt=R.nt,w=ln.w,N=M.N,cw=nt.cumW[w],Dw=nt.Dw[w],Ce=C*ln.share,L=Math.ceil(ln.Q/C)+(ln.mode==='mail'?P.md[ln.c]:P.td[ln.c]);
+  const e=Math.min(N,d+L),e2=Math.min(N,e+120);let pb=0;for(let u=N-1;u>=e;u--)pb=Math.max(0,Dw[u]-Ce+pb);
+  return Math.round((cw[e]-cw[d])+Math.min(pb,cw[e2]-cw[e])+ln.z*Math.sqrt(L*nt.Vw[w][d]))}
+const importKey=LSKEY+'.imports';
+function importState(){if(sessionImport)return sessionImport;try{return JSON.parse(localStorage.getItem(importKey)||'null')||(Number(el('startDay').value)===796?{day:796,pending:[]}: {})}catch{return {}}}
+let sessionImport;
+function saveImport(state){sessionImport=state;try{localStorage.setItem(importKey,JSON.stringify(state))}catch{}}
+async function workbookRows(file){
+  if(file.size>32e6)throw Error('Workbook exceeds 32 MB.');
+  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
+  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true),decode=b=>new TextDecoder().decode(b);
+  let e=bytes.length-22;while(e>=Math.max(0,bytes.length-65557)&&u32(e)!==0x06054b50)e--;
+  if(e<0||u32(e)!==0x06054b50)throw Error('Choose an Excel .xlsx workbook.');
+  const files=new Map();let at=u32(e+16);
+  for(let i=0;i<u16(e+10);i++){
+    if(u32(at)!==0x02014b50)throw Error('Invalid Excel archive.');
+    const n=u16(at+28);files.set(decode(bytes.subarray(at+46,at+46+n)),at);at+=46+n+u16(at+30)+u16(at+32)
+  }
+  async function xml(name){
+    const c=files.get(name);if(c==null)throw Error('Missing worksheet data.');
+    const h=u32(c+42),len=u32(c+20),size=u32(c+24),start=h+30+u16(h+26)+u16(h+28);
+    if(size>24e6||start+len>bytes.length)throw Error('Worksheet size is invalid.');
+    const blob=new Blob([bytes.subarray(start,start+len)]),method=u16(c+10);
+    if(method!==0&&method!==8)throw Error('Unsupported Excel compression.');
+    const raw=method===0?await blob.text():await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    const doc=new DOMParser().parseFromString(raw,'application/xml');if(doc.querySelector('parsererror'))throw Error('Invalid worksheet XML.');return doc
+  }
+  const sheets=[...files.keys()].filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k));if(sheets.length!==1)throw Error('Choose the single-sheet game export.');
+  const strings=files.has('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).querySelectorAll('si')].map(n=>n.textContent):[];
+  return [...(await xml(sheets[0])).querySelectorAll('sheetData > row')].map(row=>{
+    const values=[];for(const c of row.children){const col=c.getAttribute('r').match(/^[A-Z]+/)[0];let index=0;for(const ch of col)index=index*26+ch.charCodeAt(0)-64;
+      const type=c.getAttribute('t'),v=c.querySelector('v')?.textContent;values[index-1]=type==='s'?strings[+v]:type==='inlineStr'?c.textContent:v}
+    return values})
+}
+function numericCell(v,label){if(v==null||String(v).trim()===''||!Number.isFinite(+v)||+v<0)throw Error('Missing or invalid '+label+'.');return +v}
+function classifyBook(name,rows){
+  const [header,...data]=rows,cols=header.map(x=>String(x??'').trim().toLowerCase()),dayCol=cols.indexOf('day');
+  if(dayCol<0||!data.length)throw Error(name+' has no day column or observations.');
+  const regions=RG.map(r=>cols.indexOf(r.toLowerCase())),region=RG.findIndex(r=>name.toLowerCase().includes('in '+r.toLowerCase())||name.toLowerCase().includes('in the '+r.toLowerCase()+' factory'));
+  let kind;
+  if(/lost demand|shipments for/i.test(name))kind='skip';
+  else if(/wip inventory/i.test(name))kind='wip';
+  else if(cols.includes('warehouse'))kind='inventory';
+  else if(/cash balance.*thousand/i.test(name))kind='cash';
+  else if(regions.every(i=>i>=0))kind='demand';
+  else throw Error('Unrecognized export: '+name);
+  if(['wip','inventory'].includes(kind)&&region<0)throw Error('Use the original regional export filename for '+name);
+  const book={name,kind,cols,regions,region,days:new Map(),last:-1,values:[]};
+  if(kind==='skip')return book;
+  for(const row of data){
+    const day=numericCell(row[dayCol],'game day');if(day<book.last&&kind!=='demand')throw Error('Unsorted companion export.');
+    book.last=Math.max(day,book.last);
+    if(kind==='demand'){if(!Number.isInteger(day)||book.days.has(day))throw Error('Duplicate or fractional demand day '+day);
+      book.days.set(day,regions.map((i,r)=>numericCell(row[i],RG[r]+' demand on day '+day)))}
+    else row.forEach((v,i)=>{if(i!==dayCol&&v!=null&&v!=='')book.values[i]=numericCell(v,name+' observation')})
+  }return book
+}
+function snapshotDecision(r,day=P.startDay){
+ if(!r)return {};
+ return Object.fromEntries(r.nt.lanes.map(l=>{
+   const offset=Math.max(0,day-P.startDay),changes=[];let last;
+   for(let d=Math.max(offset,l.from);d<Math.min(l.planTo,l.stop??M.N);d++){
+     if(l.rop[d]!==last){last=l.rop[d];changes.push((P.startDay+d)+'='+last)}
+   }
+   return [l.key,[r.best.noProd?0:l.Q,l.mode,l.stop==null?null:P.startDay+l.stop,r.nt.capNew[l.f]||r.nt.capC,changes.join('/'),l.reduceDay==null?'':P.startDay+l.reduceDay,l.smallQ??'']]
+ }))
+}
+function snapshotPosition(day,change){
+  const num=id=>Number(el(id).value)||0;
+  const from=Number(el('startDay').value);
+  if(day<=from)return;
+  for(const [key,value] of Object.entries(loadDone())){
+    if(!value)continue;const [when,where,action]=key.split('|');if(+when<from||+when>day)continue;
+    const r=RG.findIndex(region=>action.includes(region));if(r<0)continue;
+    if(/^Build (factory|warehouse) in/.test(action)){
+      const fac=action.startsWith('Build factory'),p=fac?'pF':'pW',ready=+when+(fac?P.capBuildDays:P.whBuildDays);
+      if(el(p+r).value==='none'){change(p+r,ready<=day?'open':'building');change(p+'d'+r,ready);if(fac)change('pC'+r,+action.match(/([\d,]+) drums\/day/)[1].replaceAll(',',''))}
+    }else if(/^Add [\d,]+ drums\/day/.test(action)&&!num('pA'+r)){change('pA'+r,+action.match(/[\d,]+/)[0].replaceAll(',',''));change('pAd'+r,+when+P.capBuildDays)}
+  }
+  for(let r=0;r<5;r++){
+    for(const p of ['pW','pF'])if(r&&el(p+r).value==='building'&&num(p+'d'+r)<=day)change(p+r,'open');
+    if(num('pA'+r)&&num('pAd'+r)<=day){const cap=r?'pC'+r:'cap0';change(cap,num(cap)+num('pA'+r));change('pA'+r,0)}
+  }
+}
+function importSummary(){
+ const box=el('importSummary');if(!box)return;const state=importState();box.textContent=(state.summary||(Number(el('startDay').value)===796?'Day 796 restart. The two 400-drum deliveries are entered on days 797 and 802. Calopeia has an estimated 319 drums left in its current batch.':''))+(state.pending?.length?' Provisional. Check Current position: '+state.pending.join('; ')+'.':'');
+ const verify=el('confirmPosition');verify.hidden=!state.pending?.length;
+}
+function actionOverview(){
+ const holder=el('actionOverview');if(!holder)return;const state=importState(),day=P.startDay;
+ const rows=[...el('schedule').querySelectorAll('tr')].filter(row=>row.cells.length===5&&row.querySelector('input')&&!row.querySelector('input').checked);
+ const describe=row=>row.cells[3].textContent+' — '+row.cells[4].textContent;
+ const today=rows.filter(r=>+r.cells[1].textContent===day),next=rows.find(r=>+r.cells[1].textContent>day);
+ holder.innerHTML=(state.pending?.length?'<div class="warn"><b>Provisional schedule.</b> Confirm in Setup: '+esc(state.pending.join('; '))+'.</div>':'')+'<b>Do now</b><ul>'+ (today.map(r=>'<li>'+esc(describe(r))+'</li>').join('')||'<li>No outstanding action today.</li>')+'</ul><b>Next action</b> '+(next?'Day '+next.cells[1].textContent+' — '+esc(describe(next)):'None scheduled.')+(state.delta?'<p>'+esc(state.delta)+'</p>':'');
+ const past=Object.keys(loadDone()).filter(k=>+k.split('|')[0]<day);if(past.length)holder.innerHTML+='<details><summary>Completed actions ('+past.length+')</summary><ul>'+past.map(k=>'<li><input type="checkbox" checked disabled aria-label="Completed"> '+esc(k.split('|').join(' · '))+'</li>').join('')+'</ul></details>'
+}
+function confirmedRouteFields(where,day){
+ const fields={};
+ if(day>=796){for(const [r,order,quantity] of [[1,7000,400],[4,650,200]]){
+   if(where===RG[r]+' factory → '+RG[r]+' route')Object.assign(fields,{shipping:'Truck',quantity:String(quantity),order:String(order),priority:'0'});
+ }}
+ for(const key of Object.keys(loadDone()).sort((a,b)=>parseInt(a)-parseInt(b))){
+ const [d,w,text]=key.split('|');if(+d>day||w!==where||!/route$/i.test(w)||/preview|once the/i.test(text))continue;
+ for(const [field,re] of Object.entries({shipping:/shipping (Truck|Mail)/i,quantity:/quantity (?:to )?([\d,]+)/i,priority:/priority ([\d,]+)/i,order:/order point (?:to )?([\d,]+)/i})){
+ const m=text.match(re);if(m)fields[field]=m[1].replaceAll(',','')}
+ }return fields
+}
+async function importGame(files){
+ if(running)throw Error('Wait for the current calculation to finish.');
+ const books=[];for(const f of files)books.push(classifyBook(f.name,await workbookRows(f)));
+ const demand=books.filter(b=>b.kind==='demand');if(demand.length>1)throw Error('Choose one demand workbook at a time.');
+ const book=demand[0],companions=books.filter(b=>!['skip','demand'].includes(b.kind));
+ if(!book&&!companions.length)throw Error('Choose the demand or current-position exports.');
+ const prev=importState(),day=book?book.last:Math.max(...companions.map(b=>b.last)),oldDay=+el('startDay').value;
+ if(!Number.isInteger(day)||day<Math.max(oldDay,prev.day||0)||day>=+el('endDay').value)throw Error('Import a current, whole game day before the end. Your plan was kept.');
+ if(companions.some(b=>b.last!==day))throw Error('Companion exports must end on the same game day.');
+ const keys=companions.map(b=>b.kind+b.region);if(new Set(keys).size!==keys.length)throw Error('Duplicate companion export.');
+ if(book&&!/^Demand for each destination region/i.test(book.name)&&typeof window.confirm==='function'&&!window.confirm('The workbook contains all five regional columns. Confirm this is total customer demand, rather than a renamed lost-demand or shipments export.'))return;
+ const before=R,oldAdds=R?.best.cAdd,oldSites=R?.best.o?.slice(),oldStops=snapshotDecision(R,day),oldForecast=M.lam?.map(a=>a.subarray(day-oldDay).reduce((s,v)=>s+v,0)/Math.max(1,a.length-day+oldDay));
+ const updates=new Map(),change=(k,v)=>updates.set(k,String(v));let newDays=0;
+ if(book){const ds=[...book.days.keys()].sort((a,b)=>a-b);
+ if(ds[0]>oldDay+1||ds.some((d,i)=>i&&d!==ds[i-1]+1))throw Error('Missing day in demand history. Download the complete daily export.');
+ for(let r=0;r<5;r++){
+ const old=parseHist(el('dHist'+r).value,el('dUnit'+r).value,P.dem[r].mean,RG[r],[]);
+ for(const d of ds)old.set(d,book.days.get(d)[r]);
+ change('dHist'+r,[...old].sort((a,b)=>a[0]-b[0]).map(([d,v])=>d+','+v).join('\n'));change('dUnit'+r,'drums')
+ }newDays=ds.filter(d=>d>oldDay).length}
+ const pending=new Set(prev.day===day?prev.pending||[]:[]),advanced=day>oldDay;
+ if(advanced||(!prev.day&&day>730)){pending.add('current cash');pending.add('any unrecorded builds, capacity or route changes')}
+ for(const [k,v] of updates)if(!el(k))throw Error('Missing planner field '+k);
+ const original=new Map(),apply=(k,v)=>{if(!original.has(k))original.set(k,el(k).value);el(k).value=String(v)};
+ try{
+ snapshotPosition(day,apply);
+ if(advanced||(!prev.day&&day>730))for(let r=0;r<5;r++){
+ if(!r||el('pW'+r).value==='open')pending.add(RG[r]+' stock and inbound shipments');
+ if(!r||el('pF'+r).value==='open')pending.add(RG[r]+' work in progress')}
+ for(const b of companions){
+ const r=b.region,at=k=>b.values[b.cols.indexOf(k)],name=RG[r];
+ if(b.kind==='cash'){change('cash0',numericCell(b.values[1],'cash balance')*1000);pending.delete('current cash')}
+ if(b.kind==='inventory'){change(r?'pS'+r:'wh0',numericCell(at('warehouse'),'warehouse stock'));
+ if(r)change('pW'+r,'open');pending.delete(name+' stock and inbound shipments');
+ const transit=b.values.reduce((s,v,i)=>s+(b.cols[i]!=='warehouse'?v:0),0);
+ if(!transit){for(const item of [...pending])if(item.startsWith(name+' inbound total '))pending.delete(item);change('pT'+r,'');if(!r)change('transit0',0);pending.delete(name+' shipment arrival dates')}
+ else {pending.add(name+' shipment arrival dates');change('pT'+r,'');if(!r)change('transit0',transit);for(const item of [...pending])if(item.startsWith(name+' inbound total '))pending.delete(item);pending.add(name+' inbound total '+transit+' drums')}}
+ if(b.kind==='wip'){pending.delete(name+' work in progress');const dest=b.regions.findIndex(i=>i>=0&&b.values[i]>0);
+ if(dest<0){pending.delete(name+' drums remaining in the active batch and shipping method');change('pQ'+r,0);change('pQb'+r,0)}else{change('pQb'+r,b.values[b.regions[dest]]);change('pQw'+r,dest);pending.add(name+' drums remaining in the active batch and shipping method')}
+ if(r){change('pF'+r,'open');if(!+el('pC'+r).value)pending.add(name+' factory capacity')}}
+ }
+ if(advanced){
+   for(const [field,id] of [['quantity','curQ'],['order','curROP'],['shipping','curMode']]){
+     const where=Object.keys(loadDone()).map(k=>k.split('|')[1]).find(w=>w.startsWith('Calopeia factory')&&w.endsWith('Calopeia route'));
+     if(where){const value=confirmedRouteFields(where,day)[field];if(value!=null)change(id,field==='shipping'?value.toLowerCase():value)}
+   }
+ }
+ change('startDay',day);for(const [k,v] of updates)apply(k,v);
+ const same=prev.day===day&&[...original].every(([k,v])=>el(k).value===v);
+ if(same&&R&&!stale&&JSON.stringify([...pending])===JSON.stringify(prev.pending||[])){el('importSummary').textContent='Already current through day '+day+'. No changes.';return}
+ markStale();await run();if(!R||R===before||stale)throw Error('Calculation could not finish. Check the input values.');
+ const now=snapshotDecision(R),diff=[];for(const k of new Set([...Object.keys(oldStops),...Object.keys(now)])){
+ const a=oldStops[k],b=now[k],name=k.split('>').map(r=>RG[r]).join(' → ');
+ if(!a||!b)diff.push(name+(b?' added':' removed'));else if(a[2]!==b[2])diff.push(name+' stop '+(a[2]??'adaptive')+' → '+(b[2]??'adaptive'));else if(a.join()!==b.join())diff.push(name+(a[4]!==b[4]?' order-point schedule changed':' settings or capacity changed'))}
+ if(oldAdds!=null&&oldAdds!==R.best.cAdd)diff.push('Calopeia capacity addition '+oldAdds+' → '+R.best.cAdd);
+ if(oldSites)RG.forEach((name,i)=>{if(oldSites[i]!==R.best.o[i])diff.push(name+' network decision '+oldSites[i]+' → '+R.best.o[i])});
+ const delta=diff.join('. ')||'Route settings, capacity and fixed stop dates stayed the same.';
+ const forecasts=RG.map((r,i)=>r+' '+(oldForecast?oldForecast[i].toFixed(1)+' → ':'')+M.avg[i].toFixed(1)).join(', ');
+ const summary='Day '+day+' · '+newDays+' new days. Remaining forecast in drums/day: '+forecasts+'. '+delta;
+ saveImport({day,pending:[...pending],summary,delta});importSummary();actionOverview();show('schedule')
+ }catch(e){for(const [k,v] of original)el(k).value=v;if(original.size){await run();}throw e}
+}
+/* ---------------- nav ---------------- */
+function show(id){if(!el(id))id='intro';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('.nav button').forEach(a=>a.classList.toggle('cur',a.dataset.s===id));try{history.replaceState(null,'','#'+id)}catch(e){}window.scrollTo(0,0);requestAnimationFrame(drawCharts)}
+function bindLinks(){document.querySelectorAll('[data-go]').forEach(a=>{a.style.color='#0000ee';a.style.textDecoration='underline';a.style.cursor='pointer';a.onclick=()=>show(a.dataset.go)})}
+document.querySelectorAll('.nav button').forEach(a=>a.onclick=()=>show(a.dataset.s));
+buildForm();
+const restartInputs={
+  "startDay": 796,
+  "startClock": "2026-12-01T17:00",
+  "cash0": 3258000,
+  "cap0": 70.02,
+  "wh0": 301,
+  "pA0": 14.03,
+  "pAd0": 861,
+  "curROP": 7000,
+  "curQ": 400,
+  "curMode": "truck",
+  "transit0": 0,
+  "pT0": "400@797; 400@802",
+  "pQ0": 319,
+  "pQb0": 400,
+  "pQw0": 0,
+  "pQm0": "truck",
+  "pW1": "open",
+  "pW4": "open",
+  "pS1": 0,
+  "pS4": 0,
+  "pF1": "building",
+  "pF4": "building",
+  "pC1": 61.02,
+  "pC4": 15,
+  "pFd1": 820,
+  "pFd4": 820
+};
+for(const [id,value] of Object.entries(restartInputs))el(id).value=value;
+load();importSummary();
+el('importButton').onclick=()=>el('gameFiles').click();
+el('gameFiles').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
+ el('importButton').disabled=true;try{await importGame(files)}catch(err){el('importSummary').textContent=err.message}finally{el('importButton').disabled=false}};
+el('confirmPosition').onclick=async()=>{if(running)return;const state=importState();if(+el('startDay').value!==state.day){el('importSummary').textContent='Confirm the position for imported day '+state.day;return}
+ for(const item of state.pending||[]){
+   const r=RG.findIndex(n=>item.startsWith(n+' '));
+   if(item.includes(' inbound total ')&&r>=0){const target=+item.match(/total (\d+(?:\.\d+)?)/)[1],entries=el('pT'+r).value.split(/[;\n]+/).filter(Boolean);
+     if(!entries.every(x=>/^\s*\d+(?:\.\d+)?\s*@\s*\d+\s*$/.test(x)&&+x.split('@')[1]>state.day)||entries.reduce((s,x)=>s+Number(x.split('@')[0]),0)!==target){el('importSummary').textContent='Enter '+target+' inbound drums and their future arrival days for '+RG[r]+' in Current position.';return}}
+   if((item.includes('drums remaining')&&!(+el('pQ'+r).value>0))||(item.includes('factory capacity')&&!(+el('pC'+r).value>0))){el('importSummary').textContent='Enter '+item+' in Current position.';return}
+ }
+ const old=R;await run();if(!R||R===old||stale)return;state.pending=[];state.delta='Current position confirmed for day '+state.day+'.';saveImport(state);importSummary();actionOverview();show('schedule')};
+el('run').onclick=run;el('lcGo').onclick=liveCheck;el('setup').addEventListener('input',markStale);el('setup').addEventListener('change',markStale);window.addEventListener('resize',drawCharts);
+bindLinks();show((location.hash||'#schedule').slice(1));run();
+</script>
+</body>
+</html>

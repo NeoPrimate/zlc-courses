@@ -32,8 +32,8 @@
 }
 
 #align(right)[
-  Yago \
-  Yogi \
+  Yago Martinez \
+  Yogi Kulwant Singh \
   Vladimir Borel \
 ]
 
